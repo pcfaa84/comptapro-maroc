@@ -1,0 +1,3193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none';">
+  <title>ComptaPro Maroc v2.0 — Simulateur Comptable & Facturation (Norme CGNC)</title>
+  <style>
+    :root {
+      --slate-950: #020617;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --teal-700: #0f766e;
+      --teal-600: #0d9488;
+      --teal-500: #14b8a6;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --amber-800: #92400e;
+      --amber-700: #b45309;
+      --amber-300: #fcd34d;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+      --rose-800: #9f1239;
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+      --indigo-800: #3730a3;
+      --indigo-100: #e0e7ff;
+      --sky-900: #0c4a6e;
+      --sky-800: #075985;
+      --sky-100: #e0f2fe;
+      --radius-lg: 0.75rem;
+      --radius-md: 0.5rem;
+      --radius-sm: 0.375rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .hidden { display: none !important; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--slate-200); }
+    ::-webkit-scrollbar-thumb { background: var(--slate-400); border-radius: 9999px; }
+
+    /* Header */
+    .app-header {
+      background: var(--slate-900);
+      color: #fff;
+      border-bottom: 1px solid var(--slate-800);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand-group { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-logo {
+      width: 2.35rem; height: 2.35rem;
+      border-radius: var(--radius-md);
+      background: var(--teal-600);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem; color: #fff;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+    .brand-title { margin: 0; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .badge-cgnc {
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 0.15rem 0.45rem; border-radius: 0.35rem;
+      background: rgba(20, 184, 166, 0.2); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+    .brand-sub { margin: 0; font-size: 0.75rem; color: var(--slate-400); }
+
+    /* Top Toolbar & Brouillard Toggle */
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .brouillard-switch-box {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--slate-800); border: 1px solid var(--slate-700);
+      padding: 0.35rem 0.65rem; border-radius: var(--radius-md);
+      font-size: 0.75rem; cursor: pointer; user-select: none;
+    }
+    .brouillard-switch-box input { accent-color: var(--teal-500); width: 1rem; height: 1rem; cursor: pointer; }
+    .status-pill-header {
+      font-size: 0.68rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 999px;
+    }
+    .pill-prov { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .pill-def { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.45rem 0.8rem; font-size: 0.78rem; font-weight: 600;
+      border-radius: var(--radius-md); border: 1px solid transparent;
+      cursor: pointer; transition: all 0.15s ease; text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-dark { background: var(--slate-800); color: var(--slate-200); border-color: var(--slate-700); }
+    .btn-dark:hover:not(:disabled) { background: var(--slate-700); }
+    .btn-dark-teal { background: var(--slate-800); color: #5eead4; border-color: var(--slate-700); }
+    .btn-dark-teal:hover:not(:disabled) { background: var(--slate-700); }
+    .btn-teal { background: var(--teal-600); color: #fff; }
+    .btn-teal:hover:not(:disabled) { background: var(--teal-700); }
+    .btn-emerald { background: var(--emerald-600); color: #fff; }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-700); }
+    .btn-slate { background: var(--slate-200); color: var(--slate-800); }
+    .btn-slate:hover:not(:disabled) { background: var(--slate-300); }
+    .btn-rose-soft { background: var(--rose-100); color: var(--rose-700); }
+    .btn-rose-soft:hover:not(:disabled) { background: #fecdd3; }
+    .btn-sm { padding: 0.28rem 0.55rem; font-size: 0.72rem; border-radius: var(--radius-sm); }
+
+    /* Layout Shell */
+    .app-shell { display: flex; flex: 1; position: relative; }
+    .sidebar {
+      width: 255px; background: var(--slate-900); color: var(--slate-300);
+      display: flex; flex-direction: column; justify-content: space-between;
+      flex-shrink: 0; border-right: 1px solid var(--slate-800);
+    }
+    .sidebar-nav { padding: 1rem; display: flex; flex-direction: column; gap: 1.25rem; }
+    .nav-group-title {
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--slate-500); margin: 0 0 0.4rem 0.6rem;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 0.25rem; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 0.6rem 0.75rem; font-size: 0.84rem; font-weight: 500;
+      border-radius: var(--radius-md); border: none; background: transparent;
+      color: var(--slate-300); cursor: pointer; text-align: left; transition: 0.15s;
+    }
+    .nav-btn:hover { background: var(--slate-800); color: #fff; }
+    .nav-btn.active { background: var(--teal-600); color: #fff; font-weight: 600; }
+    .nav-badge {
+      font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.45rem;
+      border-radius: 999px; background: rgba(245, 158, 11, 0.25); color: #fcd34d;
+    }
+    .sidebar-kpi {
+      padding: 0.9rem 1rem; border-top: 1px solid var(--slate-800);
+      background: rgba(2, 6, 23, 0.5); font-size: 0.75rem;
+      display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .kpi-row { display: flex; justify-content: space-between; color: var(--slate-400); }
+
+    .main-content { flex: 1; padding: 1.25rem; max-width: 100%; overflow-x: hidden; }
+    @media (min-width: 1024px) { .main-content { padding: 1.75rem; } }
+
+    .mobile-menu-btn { display: none; }
+    @media (max-width: 1023px) {
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; z-index: 40;
+        transform: translateX(-100%); transition: transform 0.2s ease;
+        padding-top: 3.5rem;
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    /* Cards & Grids */
+    .section-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .section-title { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--slate-900); }
+    .section-desc { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--slate-600); }
+
+    .card {
+      background: #fff; border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg); padding: 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      margin-bottom: 1.25rem;
+    }
+    .card-dark {
+      background: var(--slate-900); color: var(--slate-100);
+      border-radius: var(--radius-lg); padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+    @media (min-width: 768px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (min-width: 1200px) {
+      .grid-invoice { display: grid; grid-template-columns: 7fr 5fr; gap: 1.25rem; align-items: start; }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Forms */
+    .form-label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--slate-700); margin-bottom: 0.3rem; }
+    .form-control {
+      width: 100%; padding: 0.5rem 0.65rem; font-size: 0.84rem;
+      border: 1px solid var(--slate-300); border-radius: var(--radius-md);
+      background: #fff; color: var(--slate-900);
+    }
+    .form-control:focus { outline: none; border-color: var(--teal-600); box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15); }
+    .form-control-sm { padding: 0.35rem 0.5rem; font-size: 0.78rem; border-radius: var(--radius-sm); }
+    .input-warn { border-color: #f59e0b; background: var(--amber-50); }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Segmented Controls */
+    .seg-group { display: inline-flex; background: var(--slate-100); padding: 0.25rem; border-radius: var(--radius-md); gap: 0.2rem; }
+    .seg-btn {
+      border: none; background: transparent; padding: 0.4rem 0.8rem;
+      font-size: 0.78rem; font-weight: 600; color: var(--slate-600);
+      border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .seg-btn.active-teal { background: var(--teal-600); color: #fff; }
+    .seg-btn.active-dark { background: var(--slate-800); color: #fff; }
+    .seg-btn.active-rose { background: var(--rose-700); color: #fff; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--slate-200); border-radius: var(--radius-md); }
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
+    table.data-table thead { background: var(--slate-50); border-bottom: 1px solid var(--slate-200); }
+    table.data-table th { padding: 0.6rem 0.75rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--slate-600); }
+    table.data-table td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+    table.data-table tbody tr:hover { background: var(--slate-50); }
+    table.data-table tfoot { background: var(--slate-100); font-weight: 700; border-top: 2px solid var(--slate-300); }
+    table.dark-head thead { background: var(--slate-900); }
+    table.dark-head th { color: #fff; }
+
+    /* Badges & Banners */
+    .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .badge-emerald { background: var(--emerald-100); color: var(--emerald-800); }
+    .badge-amber { background: var(--amber-100); color: var(--amber-800); }
+    .badge-rose { background: var(--rose-100); color: var(--rose-800); }
+    .badge-indigo { background: var(--indigo-100); color: var(--indigo-800); }
+    .badge-sky { background: var(--sky-100); color: var(--sky-800); }
+    .badge-slate { background: var(--slate-200); color: var(--slate-800); }
+
+    .mode-banner {
+      padding: 0.6rem 0.9rem; border-radius: var(--radius-md); font-size: 0.78rem;
+      margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .mode-banner-prov { background: var(--amber-50); border: 1px solid var(--amber-300); color: var(--amber-800); }
+    .mode-banner-def { background: var(--emerald-50); border: 1px solid #6ee7b7; color: var(--emerald-800); }
+
+    /* Entry Card */
+    .entry-card { border: 1px solid var(--slate-200); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 0.9rem; background: #fff; }
+    .entry-card.brouillard { border-color: #fbbf24; background: rgba(255, 251, 235, 0.35); }
+    .entry-card-head {
+      background: var(--slate-50); padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--slate-200);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.78rem;
+    }
+    .jnl-tag { background: var(--slate-800); color: #fff; padding: 0.15rem 0.45rem; border-radius: 0.3rem; font-weight: 700; }
+
+    /* Invoice Preview Cascade */
+    .cascade-box { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 0.9rem; margin-top: 0.85rem; }
+    .cascade-row { display: flex; justify-content: space-between; padding: 0.3rem 0; font-size: 0.82rem; }
+    .cascade-sub { font-size: 0.76rem; color: var(--slate-600); }
+    .cascade-highlight { background: #fff; border-top: 1px solid var(--slate-200); border-bottom: 1px solid var(--slate-200); font-weight: 700; padding: 0.45rem 0.5rem; margin: 0.25rem 0; border-radius: 0.3rem; }
+    .cascade-total { border-top: 2px solid var(--slate-900); margin-top: 0.5rem; padding-top: 0.6rem; font-size: 1rem; font-weight: 800; color: var(--teal-700); }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-box {
+      background: #fff; border-radius: var(--radius-lg); max-width: 460px; width: 100%;
+      padding: 1.4rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2); border: 1px solid var(--slate-200);
+    }
+    .toast-stack { position: fixed; bottom: 1rem; right: 1rem; z-index: 60; display: flex; flex-direction: column; gap: 0.5rem; max-width: 420px; }
+    .toast-item {
+      padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.8rem; font-weight: 500;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .toast-success { background: var(--slate-900); color: #fff; border-left: 4px solid var(--teal-500); }
+    .toast-error { background: #4c0519; color: #ffe4e6; border-left: 4px solid var(--rose-600); }
+    .toast-warning { background: #451a03; color: #fef3c7; border-left: 4px solid #f59e0b; }
+
+    /* Footer */
+    .app-footer {
+      background: #fff; border-top: 1px solid var(--slate-200); padding: 0.75rem 1.25rem;
+      font-size: 0.74rem; color: var(--slate-500); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .main-content { padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-stack no-print"></div>
+
+  <!-- Generic Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <h3 id="confirm-title" style="margin:0 0 0.4rem; font-size:1.05rem; font-weight:700;">Confirmation</h3>
+      <p id="confirm-message" style="margin:0 0 1.2rem; font-size:0.84rem; color:var(--slate-600);"></p>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button type="button" id="confirm-cancel" class="btn btn-slate">Annuler</button>
+        <button type="button" id="confirm-ok" class="btn btn-teal">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contre-passation Modal (Date & Journal selection) -->
+  <div id="cp-modal" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <h3 style="margin:0 0 0.35rem; font-size:1.05rem; font-weight:700;">Contre-passation d'une écriture validée</h3>
+      <p id="cp-modal-desc" style="margin:0 0 1rem; font-size:0.8rem; color:var(--slate-600);"></p>
+      <div style="display:flex; flex-direction:column; gap:0.8rem; margin-bottom:1.2rem;">
+        <div>
+          <label class="form-label" for="cp-date-input">Date de l'écriture de contre-passation</label>
+          <input type="date" id="cp-date-input" class="form-control" />
+        </div>
+        <div>
+          <label class="form-label" for="cp-journal-input">Journal d'enregistrement</label>
+          <select id="cp-journal-input" class="form-control">
+            <option value="OD">OD — Opérations Diverses (Recommandé)</option>
+            <option value="ORIGINAL">Journal d'origine de la pièce</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button type="button" id="cp-cancel" class="btn btn-slate">Annuler</button>
+        <button type="button" id="cp-confirm" class="btn btn-teal">Générer la contre-passation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header no-print">
+    <div class="brand-group">
+      <button type="button" id="mobile-menu-btn" class="btn btn-dark mobile-menu-btn" aria-label="Menu">☰</button>
+      <div class="brand-logo">CP</div>
+      <div>
+        <h1 class="brand-title">
+          <span>ComptaPro Maroc v2.0</span>
+          <span class="badge-cgnc">Norme CGNC • Loi 9-88</span>
+        </h1>
+        <p id="dossier-subtitle" class="brand-sub">Dossier : Société Atlas Distribution SARL — Exercice 2026</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <!-- Global Brouillard vs Validée Toggle -->
+      <label class="brouillard-switch-box" title="Choisir si les écritures en Brouillard sont incluses dans le Grand Livre, la Balance, le CPC et le Bilan">
+        <input type="checkbox" id="toggle-include-brouillard" checked />
+        <span>Inclure le Brouillard dans les états</span>
+        <span id="header-mode-pill" class="status-pill-header pill-prov">Provisoire</span>
+      </label>
+
+      <button type="button" id="btn-load-sample" class="btn btn-dark-teal">Exercice Type (OFPPT)</button>
+      <button type="button" id="btn-reset-dossier" class="btn btn-dark">Dossier Vierge</button>
+      <button type="button" id="btn-export-json" class="btn btn-dark">Exporter JSON</button>
+      <label class="btn btn-dark" style="cursor:pointer;">
+        <span>Importer JSON</span>
+        <input type="file" id="import-json-input" accept=".json" class="hidden" />
+      </label>
+      <button type="button" id="btn-print" class="btn btn-teal">Imprimer / PDF</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-nav" id="sidebar-nav-container">
+        <div>
+          <p class="nav-group-title">Traitement Quotidien</p>
+          <div class="nav-list">
+            <button type="button" data-tab="facturation" class="nav-btn active">
+              <span>1. Facturation (Doit / Avoir)</span>
+            </button>
+            <button type="button" data-tab="journaux" class="nav-btn">
+              <span>2. Saisie &amp; Journaux</span>
+              <span id="badge-brouillard" class="nav-badge">0</span>
+            </button>
+            <button type="button" data-tab="lettrage" class="nav-btn">
+              <span>3. Lettrage des Tiers</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="nav-group-title">États Comptables</p>
+          <div class="nav-list">
+            <button type="button" data-tab="grand-livre" class="nav-btn">
+              <span>4. Grand Livre</span>
+            </button>
+            <button type="button" data-tab="balance" class="nav-btn">
+              <span>5. Balance Générale (4 col.)</span>
+            </button>
+            <button type="button" data-tab="cpc-bilan" class="nav-btn">
+              <span>6. CPC &amp; Bilan Simplifié</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="nav-group-title">Référentiel</p>
+          <div class="nav-list">
+            <button type="button" data-tab="pcm" class="nav-btn">
+              <span>7. Plan Comptable (PCM)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-kpi">
+        <div class="kpi-row">
+          <span>Écritures (Validées / Total) :</span>
+          <strong id="sidebar-entries-count" class="tabular-nums" style="color:#fff;">0 / 0</strong>
+        </div>
+        <div class="kpi-row">
+          <span>Résultat Net (CPC) :</span>
+          <strong id="sidebar-net-result" class="tabular-nums" style="color:#5eead4;">0,00 DH</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="main-content" class="main-content">
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: FACTURATION & RÉGIME DE L'ESCOMPTE                         -->
+      <!-- ================================================================= -->
+      <section id="tab-facturation" class="tab-section">
+        <div class="section-header no-print">
+          <div>
+            <h2 class="section-title">Module Facturation &amp; Transfert Comptable</h2>
+            <p class="section-desc">Établissez une facture commerciale (Doit ou Avoir), choisissez le régime de l'escompte et comptabilisez-la dans le journal.</p>
+          </div>
+        </div>
+
+        <div class="grid-invoice">
+          <!-- Invoice Form -->
+          <div class="card no-print">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.6rem; padding-bottom:0.9rem; border-bottom:1px solid var(--slate-100); margin-bottom:1rem;">
+              <div class="seg-group" id="inv-dir-group">
+                <button type="button" data-dir="VENTE" class="seg-btn active-teal">Facture de Vente (VTE)</button>
+                <button type="button" data-dir="ACHAT" class="seg-btn">Facture d'Achat (ACH)</button>
+              </div>
+              <div class="seg-group" id="inv-nat-group">
+                <button type="button" data-nat="DOIT" class="seg-btn active-dark">FACTURE DOIT</button>
+                <button type="button" data-nat="AVOIR" class="seg-btn">FACTURE AVOIR</button>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:0.9rem;">
+              <div>
+                <label class="form-label" id="inv-tier-label" for="inv-tier">Client (3421*)</label>
+                <select id="inv-tier" class="form-control"></select>
+              </div>
+              <div>
+                <label class="form-label" for="inv-num">N° Facture *</label>
+                <input type="text" id="inv-num" value="FA-2026-002" class="form-control mono" />
+              </div>
+              <div>
+                <label class="form-label" for="inv-date">Date Facture *</label>
+                <input type="date" id="inv-date" class="form-control" />
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:0.9rem;">
+              <div>
+                <label class="form-label" for="inv-desc">Désignation / Objet</label>
+                <input type="text" id="inv-desc" value="Lot de marchandises diverses" class="form-control" />
+              </div>
+              <div>
+                <label class="form-label" for="inv-payment">Mode de règlement</label>
+                <select id="inv-payment" class="form-control">
+                  <option value="CREDIT">À crédit (Compte Tiers 3421 / 4411)</option>
+                  <option value="BANQUE">Chèque / Virement Bancaire (5141)</option>
+                  <option value="CAISSE">Espèces / Caisse (5161)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Cascade Commerciale & Financière -->
+            <div class="cascade-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                <strong style="font-size:0.75rem; text-transform:uppercase; color:var(--slate-700);">Décompte Commercial &amp; Financier (DH)</strong>
+                <span style="font-size:0.72rem; color:var(--slate-500);">Calcul en cascade</span>
+              </div>
+
+              <div class="grid-4" style="margin-bottom:0.85rem;">
+                <div>
+                  <label class="form-label" for="inv-brut">Montant Brut HT</label>
+                  <input type="number" id="inv-brut" value="10000" min="0" step="0.01" class="form-control tabular-nums" />
+                </div>
+                <div>
+                  <label class="form-label" for="inv-rabais">Rabais (%)</label>
+                  <input type="number" id="inv-rabais" value="0" min="0" max="100" step="0.1" class="form-control tabular-nums" />
+                </div>
+                <div>
+                  <label class="form-label" for="inv-remise">Remise (%)</label>
+                  <input type="number" id="inv-remise" value="5" min="0" max="100" step="0.1" class="form-control tabular-nums" />
+                </div>
+                <div>
+                  <label class="form-label" for="inv-ristourne">Ristourne (%)</label>
+                  <input type="number" id="inv-ristourne" value="0" min="0" max="100" step="0.1" class="form-control tabular-nums" />
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:0.85rem;">
+                <div>
+                  <label class="form-label" for="inv-escompte">Escompte financier (%)</label>
+                  <input type="number" id="inv-escompte" value="2" min="0" max="100" step="0.1" class="form-control tabular-nums" />
+                </div>
+                <div>
+                  <label class="form-label" for="inv-escompte-regime">Régime de l'escompte</label>
+                  <select id="inv-escompte-regime" class="form-control">
+                    <option value="DEDUIT">Escompte déduit sur facture (réduit la base TVA)</option>
+                    <option value="CONDITIONNEL">Escompte conditionnel (ne réduit pas la base TVA)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label class="form-label" for="inv-port">Port / Transport forfaitaire HT (DH)</label>
+                  <input type="number" id="inv-port" value="250" min="0" step="0.01" class="form-control tabular-nums" />
+                </div>
+                <div>
+                  <label class="form-label" for="inv-tva-rate">Taux TVA (%)</label>
+                  <select id="inv-tva-rate" class="form-control">
+                    <option value="20" selected>20% (Taux normal)</option>
+                    <option value="14">14% (Transport / Énergie)</option>
+                    <option value="10">10% (Restauration / Tourisme)</option>
+                    <option value="7">7% (Produits de base)</option>
+                    <option value="0">0% (Exonéré)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:1rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+              <span style="font-size:0.76rem; color:var(--slate-500);">
+                Journal cible : <strong id="target-journal-badge" style="color:var(--slate-900);">VTE</strong> (statut <strong style="color:var(--amber-700);">BROUILLARD</strong>)
+              </span>
+              <button type="button" id="btn-post-invoice" class="btn btn-teal" style="padding:0.6rem 1.1rem; font-size:0.84rem;">
+                Enregistrer &amp; Comptabiliser la facture
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Invoice & Entry Preview -->
+          <div>
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid var(--slate-200); padding-bottom:0.8rem;">
+                <div>
+                  <span id="preview-inv-badge" class="badge badge-emerald" style="margin-bottom:0.35rem;">FACTURE DE VENTE — DOIT</span>
+                  <h3 id="preview-inv-num" style="margin:0; font-size:1.05rem; font-weight:800;">N° FA-2026-002</h3>
+                  <p style="margin:0.15rem 0 0; font-size:0.76rem; color:var(--slate-500);">Date : <span id="preview-inv-date"></span></p>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--slate-400);">Tiers concerné</div>
+                  <div id="preview-inv-tier" style="font-size:0.84rem; font-weight:700;"></div>
+                  <div id="preview-inv-payment" style="font-size:0.75rem; color:var(--slate-500);"></div>
+                </div>
+              </div>
+
+              <div style="padding:0.55rem 0; font-size:0.78rem; color:var(--slate-600); border-bottom:1px solid var(--slate-100);">
+                <strong>Objet :</strong> <span id="preview-inv-desc"></span>
+              </div>
+
+              <div id="preview-invoice-cascade" class="tabular-nums" style="margin-top:0.5rem;"></div>
+            </div>
+
+            <div class="card-dark no-print">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+                <span style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:#5eead4;">Aperçu de l'écriture générée (CGNC)</span>
+                <span id="preview-entry-journal" class="mono" style="font-size:0.72rem; background:var(--slate-800); padding:0.15rem 0.5rem; border-radius:0.3rem;">Journal : VTE</span>
+              </div>
+              <div class="table-wrap" style="border-color:var(--slate-800);">
+                <table class="data-table" style="color:var(--slate-200);">
+                  <thead style="background:var(--slate-800); border-color:var(--slate-700);">
+                    <tr>
+                      <th style="color:var(--slate-400);">Compte</th>
+                      <th style="color:var(--slate-400);">Intitulé</th>
+                      <th class="text-right" style="color:var(--slate-400);">Débit</th>
+                      <th class="text-right" style="color:var(--slate-400);">Crédit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="preview-entry-lines" class="tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Invoice History -->
+        <div class="card no-print">
+          <h3 style="margin:0 0 0.75rem; font-size:0.95rem; font-weight:700;">Registre des Factures</h3>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>N° Facture</th>
+                  <th>Type</th>
+                  <th>Tiers</th>
+                  <th class="text-right">Net Commercial</th>
+                  <th class="text-right">TVA</th>
+                  <th class="text-right">Net TTC</th>
+                  <th class="text-center">Statut Comptable</th>
+                  <th class="text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody id="invoice-history-tbody" class="tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: JOURNAUX AUXILIAIRES & SAISIE MANUELLE                     -->
+      <!-- ================================================================= -->
+      <section id="tab-journaux" class="tab-section hidden">
+        <div class="section-header no-print">
+          <div>
+            <h2 class="section-title">Journaux Auxiliaires &amp; Saisie des Écritures</h2>
+            <p class="section-desc">Conformité Loi 9-88 : Les écritures en <strong style="color:var(--amber-700);">Brouillard</strong> sont modifiables. Une fois <strong style="color:var(--emerald-700);">Validées</strong>, elles sont verrouillées (seule une contre-passation est autorisée).</p>
+          </div>
+          <button type="button" id="btn-validate-all" class="btn btn-emerald">Valider tout le Brouillard</button>
+        </div>
+
+        <!-- Manual Entry Form -->
+        <div class="card no-print">
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:0.65rem; border-bottom:1px solid var(--slate-100); margin-bottom:0.9rem;">
+            <strong id="entry-form-title" style="font-size:0.9rem;">Nouvelle Écriture Comptable</strong>
+            <button type="button" id="cancel-edit-btn" class="btn btn-rose-soft btn-sm hidden">Annuler la modification</button>
+          </div>
+
+          <input type="hidden" id="edit-entry-id" value="" />
+
+          <div class="grid-4" style="margin-bottom:0.9rem;">
+            <div>
+              <label class="form-label" for="entry-journal">Journal Auxiliaire</label>
+              <select id="entry-journal" class="form-control">
+                <option value="ACH">ACH — Journal des Achats</option>
+                <option value="VTE">VTE — Journal des Ventes</option>
+                <option value="BQ">BQ — Journal de Banque</option>
+                <option value="CAISSE">CAISSE — Journal de Caisse</option>
+                <option value="OD" selected>OD — Opérations Diverses</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="entry-date">Date d'opération *</label>
+              <input type="date" id="entry-date" class="form-control" />
+            </div>
+            <div>
+              <label class="form-label" for="entry-piece">N° Pièce / Réf Facture *</label>
+              <input type="text" id="entry-piece" placeholder="Ex: CHQ-4521, FA-012..." class="form-control mono" />
+            </div>
+            <div>
+              <label class="form-label" for="entry-libelle">Libellé général *</label>
+              <input type="text" id="entry-libelle" placeholder="Ex: Règlement fournisseur..." class="form-control" />
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-bottom:0.85rem;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:230px;">N° Compte PCM</th>
+                  <th>Libellé de la ligne</th>
+                  <th class="text-right" style="width:140px;">Débit (DH)</th>
+                  <th class="text-right" style="width:140px;">Crédit (DH)</th>
+                  <th class="text-center" style="width:115px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="entry-form-lines"></tbody>
+              <tfoot class="tabular-nums">
+                <tr>
+                  <td colspan="2">
+                    <button type="button" id="btn-add-form-line" class="btn btn-slate btn-sm">+ Ajouter une ligne</button>
+                  </td>
+                  <td class="text-right" id="form-total-debit">0,00</td>
+                  <td class="text-right" id="form-total-credit">0,00</td>
+                  <td class="text-center" id="form-balance-status"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+            <span style="font-size:0.75rem; color:var(--slate-500);">Astuce : Saisissez le code ou nom du compte (ex: 6111, Banque, TVA) et cliquez sur <strong>Équil.</strong> pour solder la ligne.</span>
+            <button type="button" id="btn-save-entry" class="btn btn-teal" style="padding:0.55rem 1.1rem;">Enregistrer l'écriture (Brouillard)</button>
+          </div>
+        </div>
+
+        <!-- Journal Filter & List -->
+        <div class="card">
+          <div id="journal-filter-pills" class="no-print" style="display:flex; flex-wrap:wrap; gap:0.4rem; padding-bottom:0.8rem; border-bottom:1px solid var(--slate-200); margin-bottom:1rem;">
+            <button type="button" data-jfilter="ALL" class="btn btn-dark btn-sm">Tous les Journaux</button>
+            <button type="button" data-jfilter="ACH" class="btn btn-slate btn-sm">ACH (Achats)</button>
+            <button type="button" data-jfilter="VTE" class="btn btn-slate btn-sm">VTE (Ventes)</button>
+            <button type="button" data-jfilter="BQ" class="btn btn-slate btn-sm">BQ (Banque)</button>
+            <button type="button" data-jfilter="CAISSE" class="btn btn-slate btn-sm">CAISSE (Caisse)</button>
+            <button type="button" data-jfilter="OD" class="btn btn-slate btn-sm">OD (Op. Diverses)</button>
+          </div>
+
+          <div id="journal-entries-list"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: LETTRAGE DES TIERS                                         -->
+      <!-- ================================================================= -->
+      <section id="tab-lettrage" class="tab-section hidden">
+        <div class="section-header no-print">
+          <div>
+            <h2 class="section-title">Lettrage des Comptes de Tiers</h2>
+            <p class="section-desc">Rapprochez les factures clients (<code class="mono">3421*</code>) ou fournisseurs (<code class="mono">4411*</code>) avec leurs règlements.</p>
+          </div>
+        </div>
+
+        <div id="lettrage-mode-banner" class="mode-banner mode-banner-prov no-print"></div>
+
+        <div class="card">
+          <div class="grid-3 no-print" style="align-items:end; margin-bottom:0.9rem;">
+            <div>
+              <label class="form-label" for="lettrage-account-select">Compte de Tiers</label>
+              <select id="lettrage-account-select" class="form-control"></select>
+            </div>
+            <div>
+              <label class="form-label" for="lettrage-status-filter">Filtre d'affichage</label>
+              <select id="lettrage-status-filter" class="form-control">
+                <option value="NON_LETTREES">Écritures non lettrées (Ouvertes)</option>
+                <option value="ALL">Toutes les écritures du tiers</option>
+                <option value="LETTREES">Écritures déjà lettrées</option>
+              </select>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" id="btn-do-lettrage" disabled class="btn btn-teal">Lettrer la sélection</button>
+            </div>
+          </div>
+
+          <div class="cascade-box no-print" style="margin-top:0; margin-bottom:0.9rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; font-size:0.78rem;">
+            <div style="display:flex; flex-wrap:wrap; gap:1.25rem;" class="tabular-nums">
+              <span>Débit sélectionné : <strong id="lettrage-sel-debit">0,00 DH</strong></span>
+              <span>Crédit sélectionné : <strong id="lettrage-sel-credit">0,00 DH</strong></span>
+              <span>Écart : <strong id="lettrage-sel-ecart" style="color:var(--rose-600);">0,00 DH</strong></span>
+            </div>
+            <div id="lettrage-existing-codes" style="display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem;"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="text-center no-print" style="width:45px;">Sel.</th>
+                  <th>Date</th>
+                  <th>Jnl</th>
+                  <th>N° Pièce</th>
+                  <th>Libellé</th>
+                  <th class="text-center">Statut</th>
+                  <th class="text-center">Lettrage</th>
+                  <th class="text-right">Débit</th>
+                  <th class="text-right">Crédit</th>
+                </tr>
+              </thead>
+              <tbody id="lettrage-tbody" class="tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: GRAND LIVRE                                                -->
+      <!-- ================================================================= -->
+      <section id="tab-grand-livre" class="tab-section hidden">
+        <div class="section-header no-print">
+          <div>
+            <h2 class="section-title">Grand Livre des Comptes</h2>
+            <p class="section-desc">Détail chronologique des mouvements et calcul du solde de chaque compte du Plan Comptable Marocain.</p>
+          </div>
+          <div style="min-width:260px;">
+            <select id="gl-account-select" class="form-control"></select>
+          </div>
+        </div>
+
+        <div id="gl-mode-banner" class="mode-banner mode-banner-prov no-print"></div>
+        <div id="grand-livre-container"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: BALANCE GÉNÉRALE (4 COLONNES)                              -->
+      <!-- ================================================================= -->
+      <section id="tab-balance" class="tab-section hidden">
+        <div class="section-header no-print">
+          <div>
+            <h2 class="section-title">Balance Générale des Comptes (4 Colonnes)</h2>
+            <p class="section-desc">Contrôle d'égalité : Total Mouvements Débit = Total Mouvements Crédit et Total Soldes Débiteurs = Total Soldes Créditeurs.</p>
+          </div>
+        </div>
+
+        <div id="balance-mode-banner" class="mode-banner mode-banner-prov no-print"></div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table dark-head">
+              <thead>
+                <tr>
+                  <th>N° Compte</th>
+                  <th>Intitulé du Compte</th>
+                  <th class="text-right">Mouvements Débit</th>
+                  <th class="text-right">Mouvements Crédit</th>
+                  <th class="text-right">Solde Débiteur</th>
+                  <th class="text-right">Solde Créditeur</th>
+                </tr>
+              </thead>
+              <tbody id="balance-tbody" class="tabular-nums"></tbody>
+              <tfoot id="balance-tfoot" class="tabular-nums"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 6: CPC & BILAN SIMPLIFIÉS                                     -->
+      <!-- ================================================================= -->
+      <section id="tab-cpc-bilan" class="tab-section hidden">
+        <div class="section-header no-print">
+          <div>
+            <h2 class="section-title">États de Synthèse : CPC &amp; Bilan Simplifiés</h2>
+            <p class="section-desc">Calcul en temps réel du Résultat Net de l'exercice et vérification de l'équilibre Actif = Passif.</p>
+          </div>
+        </div>
+
+        <div id="cpc-mode-banner" class="mode-banner mode-banner-prov no-print"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--slate-200); padding-bottom:0.75rem; margin-bottom:1rem;">
+              <div>
+                <span style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--teal-700);">Classes 6 &amp; 7</span>
+                <h3 style="margin:0; font-size:1.05rem; font-weight:800;">Compte de Produits et Charges (CPC)</h3>
+              </div>
+              <span id="cpc-result-badge" class="badge badge-emerald">Bénéfice</span>
+            </div>
+            <div id="cpc-content" class="tabular-nums"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--slate-200); padding-bottom:0.75rem; margin-bottom:1rem;">
+              <div>
+                <span style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:var(--teal-700);">Classes 1 à 5</span>
+                <h3 style="margin:0; font-size:1.05rem; font-weight:800;">Bilan Comptable Simplifié</h3>
+              </div>
+              <span id="bilan-balance-badge" class="badge badge-emerald">Équilibré</span>
+            </div>
+            <div id="bilan-content" class="grid-2 tabular-nums"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 7: PLAN COMPTABLE MAROCAIN (PCM)                              -->
+      <!-- ================================================================= -->
+      <section id="tab-pcm" class="tab-section hidden">
+        <div class="section-header no-print">
+          <div>
+            <h2 class="section-title">Plan Comptable Marocain (PCM — CGNC)</h2>
+            <p class="section-desc">Référentiel officiel des classes 1 à 7. Créez vos sous-comptes auxiliaires (Clients, Fournisseurs, etc.).</p>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h3 style="margin:0 0 0.75rem; font-size:0.9rem; font-weight:700;">Ajouter un compte ou sous-compte auxiliaire</h3>
+          <div class="grid-4">
+            <div>
+              <input type="text" id="new-acc-code" placeholder="N° Compte (ex: 3421003)" class="form-control mono" />
+            </div>
+            <div style="grid-column: span 2;">
+              <input type="text" id="new-acc-label" placeholder="Intitulé du compte (ex: Client Société Maghreb)" class="form-control" />
+            </div>
+            <div>
+              <button type="button" id="btn-add-account" class="btn btn-teal" style="width:100%; height:100%;">+ Ajouter au PCM</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.9rem;" class="no-print">
+            <input type="text" id="pcm-search" placeholder="Rechercher par numéro ou intitulé (ex: 6111, TVA, Banque...)" class="form-control" style="flex:1; min-width:220px;" />
+            <select id="pcm-class-filter" class="form-control" style="width:auto; min-width:240px;">
+              <option value="ALL">Toutes les Classes (1 à 7)</option>
+              <option value="1">Classe 1 : Financement Permanent</option>
+              <option value="2">Classe 2 : Actif Immobilisé</option>
+              <option value="3">Classe 3 : Actif Circulant (Hors Trésorerie)</option>
+              <option value="4">Classe 4 : Passif Circulant (Hors Trésorerie)</option>
+              <option value="5">Classe 5 : Trésorerie</option>
+              <option value="6">Classe 6 : Charges</option>
+              <option value="7">Classe 7 : Produits</option>
+            </select>
+          </div>
+
+          <div class="table-wrap" style="max-height:520px; overflow-y:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:130px;">N° Compte</th>
+                  <th>Intitulé Officiel (CGNC)</th>
+                  <th style="width:240px;">Classe</th>
+                </tr>
+              </thead>
+              <tbody id="pcm-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Datalist for PCM Autocomplete -->
+  <datalist id="pcm-datalist"></datalist>
+
+  <!-- Footer Security & Pedagogical Notice -->
+  <footer class="app-footer no-print">
+    <span><strong>ComptaPro Maroc v2.0</strong> — Simulateur pédagogique conforme au CGNC et à la Loi n° 9-88.</span>
+    <span>Stockage local navigateur (<code class="mono">localStorage</code> non chiffré — usage pédagogique uniquement).</span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================================
+      // 1. SECURITY: STRICT HTML ESCAPING UTILITY (XSS PROTECTION)
+      // =========================================================================
+      function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, function (c) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          }[c];
+        });
+      }
+
+      // =========================================================================
+      // 2. PLAN COMPTABLE MAROCAIN (CGNC - CLASSES 1 À 7)
+      // =========================================================================
+      const DEFAULT_PCM = [
+        // Classe 1 : Financement permanent
+        { code: "1111", label: "Capital social" },
+        { code: "1117", label: "Capital personnel" },
+        { code: "1140", label: "Réserve légale" },
+        { code: "1151", label: "Réserves statutaires ou contractuelles" },
+        { code: "1161", label: "Report à nouveau (solde créditeur)" },
+        { code: "1169", label: "Report à nouveau (solde débiteur)" },
+        { code: "1191", label: "Résultat net de l'exercice (créditeur)" },
+        { code: "1199", label: "Résultat net de l'exercice (débiteur)" },
+        { code: "1481", label: "Emprunts auprès des établissements de crédit" },
+        { code: "1511", label: "Provisions pour litiges" },
+
+        // Classe 2 : Actif immobilisé
+        { code: "2111", label: "Frais de constitution" },
+        { code: "2121", label: "Frais d'acquisition des immobilisations" },
+        { code: "2230", label: "Fonds commercial" },
+        { code: "2311", label: "Terrains nus" },
+        { code: "2321", label: "Bâtiments" },
+        { code: "2331", label: "Installations techniques" },
+        { code: "2332", label: "Matériel et outillage" },
+        { code: "2340", label: "Matériel de transport" },
+        { code: "2351", label: "Mobilier de bureau" },
+        { code: "2352", label: "Matériel de bureau" },
+        { code: "2355", label: "Matériel informatique" },
+        { code: "2411", label: "Prêts au personnel" },
+        { code: "2486", label: "Dépôts et cautionnements versés" },
+        { code: "2832", label: "Amortissements des constructions" },
+        { code: "28332", label: "Amortissements du matériel et outillage" },
+        { code: "2834", label: "Amortissements du matériel de transport" },
+        { code: "28355", label: "Amortissements du matériel informatique" },
+
+        // Classe 3 : Actif circulant (hors trésorerie)
+        { code: "3111", label: "Marchandises" },
+        { code: "3121", label: "Matières premières" },
+        { code: "3123", label: "Emballages" },
+        { code: "3151", label: "Produits finis" },
+        { code: "3411", label: "Fournisseurs - avances et acomptes versés" },
+        { code: "3421", label: "Clients" },
+        { code: "3421001", label: "Client Atlas SARL" },
+        { code: "3421002", label: "Client Al Baraka Négoce" },
+        { code: "3424", label: "Clients douteux ou litigieux" },
+        { code: "3425", label: "Clients - effets à recevoir" },
+        { code: "3427", label: "Clients - factures à établir" },
+        { code: "3453", label: "Acomptes sur impôts sur les résultats" },
+        { code: "34551", label: "État - TVA récupérable sur immobilisations" },
+        { code: "34552", label: "État - TVA récupérable sur charges" },
+        { code: "3456", label: "État - crédit de TVA" },
+        { code: "3491", label: "Charges constatées d'avance" },
+        { code: "3942", label: "Provisions pour dépréciation des clients" },
+
+        // Classe 4 : Passif circulant (hors trésorerie)
+        { code: "4411", label: "Fournisseurs" },
+        { code: "4411001", label: "Fournisseur Maroc Négoce" },
+        { code: "4411002", label: "Fournisseur Somapack" },
+        { code: "4415", label: "Fournisseurs - effets à payer" },
+        { code: "4417", label: "Fournisseurs - factures non parvenues" },
+        { code: "4421", label: "Clients - avances et acomptes reçus" },
+        { code: "4432", label: "Rémunérations dues au personnel" },
+        { code: "4441", label: "Caisse Nationale de Sécurité Sociale (CNSS)" },
+        { code: "4443", label: "Caisses de retraite (CIMR)" },
+        { code: "4452", label: "État - impôts, taxes et assimilés (IR)" },
+        { code: "4453", label: "État - impôts sur les résultats (IS)" },
+        { code: "4455", label: "État - TVA facturée" },
+        { code: "4456", label: "État - TVA due" },
+        { code: "4491", label: "Produits constatés d'avance" },
+
+        // Classe 5 : Trésorerie
+        { code: "5111", label: "Chèques à encaisser ou à l'encaissement" },
+        { code: "5115", label: "Virements de fonds" },
+        { code: "5141", label: "Banques (solde débiteur)" },
+        { code: "5146", label: "Chèques postaux" },
+        { code: "5161", label: "Caisses" },
+        { code: "5541", label: "Banques (solde créditeur)" },
+
+        // Classe 6 : Charges
+        { code: "6111", label: "Achats de marchandises" },
+        { code: "6114", label: "Variation des stocks de marchandises" },
+        { code: "6119", label: "RRR obtenus sur achats de marchandises" },
+        { code: "6121", label: "Achats de matières premières" },
+        { code: "6125", label: "Achats non stockés de matières et fournitures" },
+        { code: "6129", label: "RRR obtenus sur achats consommés de matières" },
+        { code: "6131", label: "Locations et charges locatives" },
+        { code: "6133", label: "Entretien et réparations" },
+        { code: "6134", label: "Primes d'assurances" },
+        { code: "6136", label: "Rémunérations d'intermédiaires et honoraires" },
+        { code: "61425", label: "Transports sur achats" },
+        { code: "61426", label: "Transports sur ventes" },
+        { code: "6144", label: "Publicité, publications et relations publiques" },
+        { code: "6145", label: "Frais postaux et frais de télécommunications" },
+        { code: "6147", label: "Services bancaires" },
+        { code: "6167", label: "Impôts, taxes et droits assimilés" },
+        { code: "6171", label: "Rémunérations du personnel" },
+        { code: "6174", label: "Charges sociales" },
+        { code: "6193", label: "DEA des immobilisations corporelles" },
+        { code: "6311", label: "Intérêts des emprunts et dettes" },
+        { code: "6386", label: "Escomptes accordés" },
+        { code: "6585", label: "Créances devenues irrécouvrables" },
+        { code: "6701", label: "Impôts sur les bénéfices" },
+
+        // Classe 7 : Produits
+        { code: "7111", label: "Ventes de marchandises au Maroc" },
+        { code: "7113", label: "Ventes de marchandises à l'étranger" },
+        { code: "7119", label: "RRR accordés par l'entreprise" },
+        { code: "7121", label: "Ventes de biens produits au Maroc" },
+        { code: "7124", label: "Ventes de services produits au Maroc" },
+        { code: "71276", label: "Ports et frais accessoires facturés" },
+        { code: "7129", label: "RRR accordés par l'entreprise sur biens/services" },
+        { code: "7132", label: "Variation des stocks de biens produits" },
+        { code: "7381", label: "Intérêts et produits assimilés" },
+        { code: "7386", label: "Escomptes obtenus" },
+        { code: "7513", label: "Produits des cessions des immobilisations corporelles" }
+      ];
+
+      const CLASS_NAMES = {
+        "1": "Classe 1 : Financement Permanent",
+        "2": "Classe 2 : Actif Immobilisé",
+        "3": "Classe 3 : Actif Circulant",
+        "4": "Classe 4 : Passif Circulant",
+        "5": "Classe 5 : Trésorerie",
+        "6": "Classe 6 : Charges",
+        "7": "Classe 7 : Produits"
+      };
+
+      const ALLOWED_JOURNALS = new Set(["ACH", "VTE", "BQ", "CAISSE", "OD"]);
+      const ALLOWED_STATUSES = new Set(["BROUILLARD", "VALIDEE"]);
+
+      // =========================================================================
+      // 3. STATE MANAGEMENT & LOCALSTORAGE
+      // =========================================================================
+      const STORAGE_KEY = "comptapro_maroc_cgnc_v2";
+
+      let appState = {
+        dossierName: "Société Atlas Distribution SARL — Exercice 2026",
+        pcm: [],
+        entries: [],
+        invoices: [],
+        nextLettrageIndex: 0
+      };
+
+      let includeBrouillard = true;
+      let invoiceUI = { direction: "VENTE", nature: "DOIT" };
+      let activeJournalFilter = "ALL";
+      let formLinesState = [];
+      let selectedLettrageLineIds = new Set();
+
+      function round2(num) {
+        return Math.round((Number(num) + Number.EPSILON) * 100) / 100;
+      }
+
+      function formatDH(num) {
+        const val = Number(num) || 0;
+        return val.toLocaleString("fr-MA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " DH";
+      }
+
+      function formatNum(num) {
+        const val = Number(num) || 0;
+        return val.toLocaleString("fr-MA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function getAccountLabel(code) {
+        const found = appState.pcm.find(a => a.code === String(code).trim());
+        return found ? found.label : "Compte inconnu";
+      }
+
+      function getFilteredEntriesForReports() {
+        return includeBrouillard
+          ? appState.entries
+          : appState.entries.filter(e => e.status === "VALIDEE");
+      }
+
+      function generateSampleData() {
+        return {
+          dossierName: "Société Atlas Distribution SARL — Exercice 2026",
+          pcm: JSON.parse(JSON.stringify(DEFAULT_PCM)),
+          nextLettrageIndex: 0,
+          invoices: [
+            {
+              id: "inv-sample-1",
+              date: "2026-03-05",
+              num: "FA-MN-104",
+              direction: "ACHAT",
+              nature: "DOIT",
+              tierCode: "4411001",
+              tierLabel: "Fournisseur Maroc Négoce",
+              desc: "Achat stock initial de marchandises avec remise 5%",
+              payment: "CREDIT",
+              brut: 20000,
+              rabaisPct: 0,
+              remisePct: 5,
+              ristournePct: 0,
+              netCommercial: 19000,
+              escomptePct: 0,
+              escompteRegime: "DEDUIT",
+              netFinancier: 19000,
+              port: 0,
+              tvaRate: 20,
+              tvaAmount: 3800,
+              netTTC: 22800,
+              comptabilisee: true,
+              entryId: "ent-2"
+            },
+            {
+              id: "inv-sample-2",
+              date: "2026-03-10",
+              num: "FA-2026-001",
+              direction: "VENTE",
+              nature: "DOIT",
+              tierCode: "3421001",
+              tierLabel: "Client Atlas SARL",
+              desc: "Vente marchandises avec remise 10%, escompte déduit 2% et port",
+              payment: "CREDIT",
+              brut: 15000,
+              rabaisPct: 0,
+              remisePct: 10,
+              ristournePct: 0,
+              netCommercial: 13500,
+              escomptePct: 2,
+              escompteRegime: "DEDUIT",
+              netFinancier: 13230,
+              port: 300,
+              tvaRate: 20,
+              tvaAmount: 2706,
+              netTTC: 16236,
+              comptabilisee: true,
+              entryId: "ent-3"
+            }
+          ],
+          entries: [
+            {
+              id: "ent-1",
+              journal: "OD",
+              date: "2026-03-01",
+              piece: "ACT-CONST-01",
+              libelle: "Apport du capital social en banque",
+              status: "VALIDEE",
+              contrePassee: false,
+              invoiceId: null,
+              lines: [
+                { id: "l-1-1", account: "5141", label: "Dépôt capital social BMCE", debit: 100000, credit: 0, lettrage: "" },
+                { id: "l-1-2", account: "1111", label: "Souscription et libération du capital", debit: 0, credit: 100000, lettrage: "" }
+              ]
+            },
+            {
+              id: "ent-2",
+              journal: "ACH",
+              date: "2026-03-05",
+              piece: "FA-MN-104",
+              libelle: "Achat marchandises (DOIT) — Fournisseur Maroc Négoce",
+              status: "VALIDEE",
+              contrePassee: false,
+              invoiceId: "inv-sample-1",
+              lines: [
+                { id: "l-2-1", account: "6111", label: "Achats marchandises (Net Com.) — FA-MN-104", debit: 19000, credit: 0, lettrage: "" },
+                { id: "l-2-2", account: "34552", label: "État - TVA récupérable (20%) — FA-MN-104", debit: 3800, credit: 0, lettrage: "" },
+                { id: "l-2-3", account: "4411001", label: "Facture FA-MN-104 — Fournisseur Maroc Négoce", debit: 0, credit: 22800, lettrage: "" }
+              ]
+            },
+            {
+              id: "ent-3",
+              journal: "VTE",
+              date: "2026-03-10",
+              piece: "FA-2026-001",
+              libelle: "Vente marchandises (DOIT) — Client Atlas SARL",
+              status: "VALIDEE",
+              contrePassee: false,
+              invoiceId: "inv-sample-2",
+              lines: [
+                { id: "l-3-1", account: "3421001", label: "Facture FA-2026-001 — Client Atlas SARL", debit: 16236, credit: 0, lettrage: "" },
+                { id: "l-3-2", account: "6386", label: "Escompte accordé (2%) — FA-2026-001", debit: 270, credit: 0, lettrage: "" },
+                { id: "l-3-3", account: "7111", label: "Ventes marchandises (Net Com.) — FA-2026-001", debit: 0, credit: 13500, lettrage: "" },
+                { id: "l-3-4", account: "71276", label: "Port forfaitaire facturé — FA-2026-001", debit: 0, credit: 300, lettrage: "" },
+                { id: "l-3-5", account: "4455", label: "État - TVA facturée (20%) — FA-2026-001", debit: 0, credit: 2706, lettrage: "" }
+              ]
+            },
+            {
+              id: "ent-4",
+              journal: "BQ",
+              date: "2026-03-14",
+              piece: "CHQ-88421",
+              libelle: "Règlement par chèque Client Atlas SARL (Réf FA-2026-001)",
+              status: "BROUILLARD",
+              contrePassee: false,
+              invoiceId: null,
+              lines: [
+                { id: "l-4-1", account: "5141", label: "Remise chèque N° 88421", debit: 16236, credit: 0, lettrage: "" },
+                { id: "l-4-2", account: "3421001", label: "Règlement facture FA-2026-001", debit: 0, credit: 16236, lettrage: "" }
+              ]
+            },
+            {
+              id: "ent-5",
+              journal: "CAISSE",
+              date: "2026-03-15",
+              piece: "PC-009",
+              libelle: "Paiement loyer local commercial en espèces",
+              status: "BROUILLARD",
+              contrePassee: false,
+              invoiceId: null,
+              lines: [
+                { id: "l-5-1", account: "6131", label: "Loyer mensuel magasin", debit: 3500, credit: 0, lettrage: "" },
+                { id: "l-5-2", account: "34552", label: "TVA récupérable sur loyer 20%", debit: 700, credit: 0, lettrage: "" },
+                { id: "l-5-3", account: "5161", label: "Règlement espèces caisse", debit: 0, credit: 4200, lettrage: "" }
+              ]
+            }
+          ]
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          console.error("Erreur localStorage:", e);
+        }
+        refreshAllViews();
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.pcm) && Array.isArray(parsed.entries)) {
+              appState = {
+                dossierName: String(parsed.dossierName || "Dossier Comptable"),
+                pcm: parsed.pcm,
+                entries: parsed.entries,
+                invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+                nextLettrageIndex: Number(parsed.nextLettrageIndex) || 0
+              };
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn("Chargement par défaut suite à erreur localStorage:", e);
+        }
+        appState = generateSampleData();
+        saveState();
+      }
+
+      // =========================================================================
+      // 4. TOASTS & CUSTOM MODALS (NO ALERT / NO CONFIRM / STRICT ESCAPING)
+      // =========================================================================
+      function showToast(message, type = "success") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        const cls = type === "error" ? "toast-error" : type === "warning" ? "toast-warning" : "toast-success";
+        toast.className = `toast-item ${cls}`;
+
+        const span = document.createElement("span");
+        span.textContent = String(message);
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.textContent = "✕";
+        closeBtn.style.cssText = "background:none;border:none;color:inherit;font-weight:700;cursor:pointer;padding:0 0.25rem;";
+        closeBtn.addEventListener("click", () => toast.remove());
+
+        toast.appendChild(span);
+        toast.appendChild(closeBtn);
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          if (toast.parentElement) toast.remove();
+        }, 4500);
+      }
+
+      function showConfirm(title, message, onConfirm) {
+        const modal = document.getElementById("confirm-modal");
+        document.getElementById("confirm-title").textContent = String(title);
+        document.getElementById("confirm-message").textContent = String(message);
+        modal.classList.remove("hidden");
+
+        const okBtn = document.getElementById("confirm-ok");
+        const cancelBtn = document.getElementById("confirm-cancel");
+
+        function cleanup() {
+          modal.classList.add("hidden");
+          okBtn.removeEventListener("click", handleOk);
+          cancelBtn.removeEventListener("click", handleCancel);
+        }
+        function handleCancel() { cleanup(); }
+        function handleOk() { cleanup(); onConfirm(); }
+
+        cancelBtn.addEventListener("click", handleCancel);
+        okBtn.addEventListener("click", handleOk);
+      }
+
+      function openContrePassationModal(entry) {
+        const modal = document.getElementById("cp-modal");
+        document.getElementById("cp-modal-desc").textContent =
+          `Pièce d'origine : ${entry.piece} (${entry.date}) — "${entry.libelle}". Cette opération créera une écriture inverse équilibrée en Brouillard.`;
+        document.getElementById("cp-date-input").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("cp-journal-input").value = "OD";
+        modal.classList.remove("hidden");
+
+        const okBtn = document.getElementById("cp-confirm");
+        const cancelBtn = document.getElementById("cp-cancel");
+
+        function cleanup() {
+          modal.classList.add("hidden");
+          okBtn.removeEventListener("click", handleOk);
+          cancelBtn.removeEventListener("click", handleCancel);
+        }
+        function handleCancel() { cleanup(); }
+        function handleOk() {
+          const revDate = document.getElementById("cp-date-input").value;
+          const jnlChoice = document.getElementById("cp-journal-input").value;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(revDate)) {
+            showToast("Veuillez sélectionner une date valide.", "error");
+            return;
+          }
+          cleanup();
+          executeContrePassation(entry.id, revDate, jnlChoice === "ORIGINAL" ? entry.journal : "OD");
+        }
+
+        cancelBtn.addEventListener("click", handleCancel);
+        okBtn.addEventListener("click", handleOk);
+      }
+
+      // =========================================================================
+      // 5. SCHEMA VALIDATION FOR IMPORTED JSON (SECURITY & ACCOUNTING INTEGRITY)
+      // =========================================================================
+      function validateImportedDossier(raw) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+          return { ok: false, error: "Le fichier JSON doit contenir un objet racine valide." };
+        }
+        if (!Array.isArray(raw.pcm) || raw.pcm.length === 0) {
+          return { ok: false, error: "Le référentiel PCM est manquant ou vide." };
+        }
+        if (!Array.isArray(raw.entries)) {
+          return { ok: false, error: "La liste des écritures (entries) est manquante." };
+        }
+
+        const pcmSet = new Set();
+        const cleanPCM = [];
+        for (const acc of raw.pcm) {
+          if (!acc || typeof acc !== "object") return { ok: false, error: "Compte PCM invalide." };
+          const code = String(acc.code ?? "").trim();
+          const label = String(acc.label ?? "").trim();
+          if (!/^[1-7]\d{3,7}$/.test(code) || !label) {
+            return { ok: false, error: `Compte PCM non conforme au CGNC : "${code}".` };
+          }
+          if (!pcmSet.has(code)) {
+            pcmSet.add(code);
+            cleanPCM.push({ code, label });
+          }
+        }
+
+        const cleanEntries = [];
+        let hasValidatedInImport = false;
+        for (const ent of raw.entries) {
+          if (!ent || typeof ent !== "object") return { ok: false, error: "Écriture comptable malformée." };
+          const id = String(ent.id ?? "").trim();
+          const journal = String(ent.journal ?? "").trim();
+          const date = String(ent.date ?? "").trim();
+          const piece = String(ent.piece ?? "").trim();
+          const libelle = String(ent.libelle ?? "").trim();
+          const status = String(ent.status ?? "").trim();
+
+          if (!id || !piece || !libelle) {
+            return { ok: false, error: "Chaque écriture doit posséder un id, un n° de pièce et un libellé." };
+          }
+          if (!ALLOWED_JOURNALS.has(journal)) {
+            return { ok: false, error: `Journal auxiliaire non autorisé : "${journal}".` };
+          }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            return { ok: false, error: `Format de date invalide (YYYY-MM-DD attendu) : "${date}".` };
+          }
+          if (!ALLOWED_STATUSES.has(status)) {
+            return { ok: false, error: `Statut d'écriture invalide : "${status}".` };
+          }
+          if (status === "VALIDEE") hasValidatedInImport = true;
+
+          if (!Array.isArray(ent.lines) || ent.lines.length < 2) {
+            return { ok: false, error: `La pièce "${piece}" doit contenir au moins 2 lignes comptables.` };
+          }
+
+          let sumD = 0;
+          let sumC = 0;
+          const cleanLines = [];
+          for (const line of ent.lines) {
+            if (!line || typeof line !== "object") return { ok: false, error: `Ligne invalide dans la pièce "${piece}".` };
+            const account = String(line.account ?? "").trim();
+            const lLabel = String(line.label ?? "").trim();
+            const debit = Number(line.debit);
+            const credit = Number(line.credit);
+
+            if (!pcmSet.has(account)) {
+              return { ok: false, error: `Compte "${account}" inexistant dans le PCM (pièce "${piece}").` };
+            }
+            if (!Number.isFinite(debit) || !Number.isFinite(credit) || debit < 0 || credit < 0) {
+              return { ok: false, error: `Montants Débit/Crédit invalides dans la pièce "${piece}".` };
+            }
+            if ((debit === 0 && credit === 0) || (debit > 0 && credit > 0)) {
+              return { ok: false, error: `Chaque ligne doit être uniquement au Débit ou au Crédit (pièce "${piece}").` };
+            }
+
+            sumD = round2(sumD + debit);
+            sumC = round2(sumC + credit);
+            cleanLines.push({
+              id: String(line.id || `l-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+              account,
+              label: lLabel || getAccountLabel(account),
+              debit: round2(debit),
+              credit: round2(credit),
+              lettrage: String(line.lettrage ?? "").trim().slice(0, 6)
+            });
+          }
+
+          if (Math.abs(sumD - sumC) >= 0.005 || sumD <= 0) {
+            return { ok: false, error: `Déséquilibre comptable sur la pièce "${piece}" (Débit ${sumD} ≠ Crédit ${sumC}).` };
+          }
+
+          cleanEntries.push({
+            id,
+            journal,
+            date,
+            piece,
+            libelle,
+            status,
+            contrePassee: Boolean(ent.contrePassee),
+            invoiceId: ent.invoiceId ? String(ent.invoiceId) : null,
+            lines: cleanLines
+          });
+        }
+
+        const cleanInvoices = [];
+        if (Array.isArray(raw.invoices)) {
+          for (const inv of raw.invoices) {
+            if (!inv || typeof inv !== "object") continue;
+            cleanInvoices.push({
+              id: String(inv.id || `inv-${Date.now()}`),
+              date: /^\d{4}-\d{2}-\d{2}$/.test(String(inv.date)) ? String(inv.date) : "2026-01-01",
+              num: String(inv.num || "FA-IMP").trim(),
+              direction: inv.direction === "ACHAT" ? "ACHAT" : "VENTE",
+              nature: inv.nature === "AVOIR" ? "AVOIR" : "DOIT",
+              tierCode: String(inv.tierCode || "3421").trim(),
+              tierLabel: String(inv.tierLabel || "Tiers").trim(),
+              desc: String(inv.desc || "").trim(),
+              payment: ["CREDIT", "BANQUE", "CAISSE"].includes(inv.payment) ? inv.payment : "CREDIT",
+              brut: round2(Number(inv.brut) || 0),
+              rabaisPct: Number(inv.rabaisPct) || 0,
+              remisePct: Number(inv.remisePct) || 0,
+              ristournePct: Number(inv.ristournePct) || 0,
+              netCommercial: round2(Number(inv.netCommercial) || 0),
+              escomptePct: Number(inv.escomptePct) || 0,
+              escompteRegime: inv.escompteRegime === "CONDITIONNEL" ? "CONDITIONNEL" : "DEDUIT",
+              netFinancier: round2(Number(inv.netFinancier) || 0),
+              port: round2(Number(inv.port) || 0),
+              tvaRate: Number(inv.tvaRate) || 0,
+              tvaAmount: round2(Number(inv.tvaAmount) || 0),
+              netTTC: round2(Number(inv.netTTC) || 0),
+              comptabilisee: Boolean(inv.comptabilisee),
+              entryId: inv.entryId ? String(inv.entryId) : null
+            });
+          }
+        }
+
+        return {
+          ok: true,
+          hasValidatedInImport,
+          data: {
+            dossierName: String(raw.dossierName || "Dossier Importé — Exercice 2026").trim(),
+            pcm: cleanPCM,
+            entries: cleanEntries,
+            invoices: cleanInvoices,
+            nextLettrageIndex: Math.max(0, parseInt(raw.nextLettrageIndex, 10) || 0)
+          }
+        };
+      }
+
+      // =========================================================================
+      // 6. MODULE FACTURATION & RÉGIME DE L'ESCOMPTE
+      // =========================================================================
+      function populateInvoiceTiers() {
+        const select = document.getElementById("inv-tier");
+        const prefix = invoiceUI.direction === "VENTE" ? "3421" : "4411";
+        const tiers = appState.pcm.filter(a => a.code.startsWith(prefix));
+        const currentVal = select.value;
+        select.innerHTML = tiers.map(t => `<option value="${esc(t.code)}">${esc(t.code)} — ${esc(t.label)}</option>`).join("");
+        if (tiers.some(t => t.code === currentVal)) {
+          select.value = currentVal;
+        } else if (tiers.length > 1) {
+          select.value = tiers[1].code;
+        }
+      }
+
+      function computeInvoiceData() {
+        const tierCode = document.getElementById("inv-tier").value || (invoiceUI.direction === "VENTE" ? "3421" : "4411");
+        const tierLabel = getAccountLabel(tierCode);
+        const num = document.getElementById("inv-num").value.trim() || "FA-SANS-NUM";
+        const date = document.getElementById("inv-date").value || new Date().toISOString().slice(0, 10);
+        const desc = document.getElementById("inv-desc").value.trim() || "Marchandises";
+        const payment = document.getElementById("inv-payment").value;
+
+        const brut = Math.max(0, round2(document.getElementById("inv-brut").value));
+        const rabaisPct = Math.max(0, Math.min(100, Number(document.getElementById("inv-rabais").value) || 0));
+        const remisePct = Math.max(0, Math.min(100, Number(document.getElementById("inv-remise").value) || 0));
+        const ristournePct = Math.max(0, Math.min(100, Number(document.getElementById("inv-ristourne").value) || 0));
+        const escomptePct = Math.max(0, Math.min(100, Number(document.getElementById("inv-escompte").value) || 0));
+        const escompteRegime = document.getElementById("inv-escompte-regime").value;
+        const port = Math.max(0, round2(document.getElementById("inv-port").value));
+        const tvaRate = Math.max(0, Number(document.getElementById("inv-tva-rate").value) || 0);
+
+        // 1. Commercial discounts cascade
+        const rabaisAmt = round2(brut * (rabaisPct / 100));
+        const afterRabais = round2(brut - rabaisAmt);
+
+        const remiseAmt = round2(afterRabais * (remisePct / 100));
+        const afterRemise = round2(afterRabais - remiseAmt);
+
+        const ristourneAmt = round2(afterRemise * (ristournePct / 100));
+        const netCommercial = round2(afterRemise - ristourneAmt);
+
+        // 2. Escompte Regime (DEDUIT vs CONDITIONNEL)
+        const escompteAmt = round2(netCommercial * (escomptePct / 100));
+        const isEscompteDeduit = escompteRegime === "DEDUIT";
+        const netFinancier = isEscompteDeduit ? round2(netCommercial - escompteAmt) : netCommercial;
+
+        // 3. Base TVA & Net TTC
+        const baseTVA = round2(netFinancier + port);
+        const tvaAmt = round2(baseTVA * (tvaRate / 100));
+        const netTTC = round2(baseTVA + tvaAmt);
+
+        const isVente = invoiceUI.direction === "VENTE";
+        const isAvoir = invoiceUI.nature === "AVOIR";
+        const journal = isVente ? "VTE" : "ACH";
+
+        let settlementAccount = tierCode;
+        if (payment === "BANQUE") settlementAccount = "5141";
+        if (payment === "CAISSE") settlementAccount = "5161";
+
+        const rawLines = [];
+        if (isVente) {
+          if (netTTC > 0) {
+            rawLines.push({ account: settlementAccount, label: `${isAvoir ? "Avoir" : "Facture"} ${num} — ${tierLabel}`, debit: netTTC, credit: 0 });
+          }
+          if (isEscompteDeduit && escompteAmt > 0) {
+            rawLines.push({ account: "6386", label: `Escompte accordé (${escomptePct}%) — ${num}`, debit: escompteAmt, credit: 0 });
+          }
+          if (netCommercial > 0) {
+            rawLines.push({ account: "7111", label: `Ventes marchandises (Net Com.) — ${num}`, debit: 0, credit: netCommercial });
+          }
+          if (port > 0) {
+            rawLines.push({ account: "71276", label: `Port forfaitaire facturé — ${num}`, debit: 0, credit: port });
+          }
+          if (tvaAmt > 0) {
+            rawLines.push({ account: "4455", label: `État - TVA facturée (${tvaRate}%) — ${num}`, debit: 0, credit: tvaAmt });
+          }
+        } else {
+          if (netCommercial > 0) {
+            rawLines.push({ account: "6111", label: `Achats marchandises (Net Com.) — ${num}`, debit: netCommercial, credit: 0 });
+          }
+          if (port > 0) {
+            rawLines.push({ account: "61425", label: `Transports sur achats — ${num}`, debit: port, credit: 0 });
+          }
+          if (tvaAmt > 0) {
+            rawLines.push({ account: "34552", label: `État - TVA récupérable (${tvaRate}%) — ${num}`, debit: tvaAmt, credit: 0 });
+          }
+          if (netTTC > 0) {
+            rawLines.push({ account: settlementAccount, label: `${isAvoir ? "Avoir" : "Facture"} ${num} — ${tierLabel}`, debit: 0, credit: netTTC });
+          }
+          if (isEscompteDeduit && escompteAmt > 0) {
+            rawLines.push({ account: "7386", label: `Escompte obtenu (${escomptePct}%) — ${num}`, debit: 0, credit: escompteAmt });
+          }
+        }
+
+        const finalLines = rawLines.map((line, idx) => ({
+          id: `inv-l-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+          account: line.account,
+          label: line.label,
+          debit: isAvoir ? line.credit : line.debit,
+          credit: isAvoir ? line.debit : line.credit,
+          lettrage: ""
+        }));
+
+        return {
+          direction: invoiceUI.direction,
+          nature: invoiceUI.nature,
+          journal,
+          tierCode,
+          tierLabel,
+          num,
+          date,
+          desc,
+          payment,
+          brut,
+          rabaisPct, rabaisAmt,
+          remisePct, remiseAmt,
+          ristournePct, ristourneAmt,
+          netCommercial,
+          escomptePct, escompteAmt, escompteRegime, isEscompteDeduit,
+          netFinancier,
+          port,
+          baseTVA,
+          tvaRate, tvaAmt,
+          netTTC,
+          lines: finalLines
+        };
+      }
+
+      function updateInvoicePreview() {
+        const data = computeInvoiceData();
+
+        const badge = document.getElementById("preview-inv-badge");
+        badge.textContent = `FACTURE DE ${data.direction} — ${data.nature}`;
+        badge.className = data.nature === "DOIT" ? "badge badge-emerald" : "badge badge-rose";
+
+        document.getElementById("preview-inv-num").textContent = `N° ${data.num}`;
+        document.getElementById("preview-inv-date").textContent = data.date;
+        document.getElementById("preview-inv-tier").textContent = `${data.tierCode} — ${data.tierLabel}`;
+        const payLabels = { CREDIT: "À crédit", BANQUE: "Chèque / Virement Bancaire", CAISSE: "Espèces (Caisse)" };
+        document.getElementById("preview-inv-payment").textContent = `Règlement : ${payLabels[data.payment]}`;
+        document.getElementById("preview-inv-desc").textContent = data.desc;
+
+        let html = `
+          <div class="cascade-row">
+            <span>Montant Brut HT</span>
+            <strong>${formatNum(data.brut)} DH</strong>
+          </div>
+        `;
+        if (data.rabaisPct > 0) {
+          html += `<div class="cascade-row cascade-sub"><span>- Rabais (${data.rabaisPct}%)</span><span>-${formatNum(data.rabaisAmt)} DH</span></div>`;
+        }
+        if (data.remisePct > 0) {
+          html += `<div class="cascade-row cascade-sub"><span>- Remise (${data.remisePct}%)</span><span>-${formatNum(data.remiseAmt)} DH</span></div>`;
+        }
+        if (data.ristournePct > 0) {
+          html += `<div class="cascade-row cascade-sub"><span>- Ristourne (${data.ristournePct}%)</span><span>-${formatNum(data.ristourneAmt)} DH</span></div>`;
+        }
+        html += `
+          <div class="cascade-row cascade-highlight">
+            <span>NET COMMERCIAL</span>
+            <span>${formatNum(data.netCommercial)} DH</span>
+          </div>
+        `;
+        if (data.escomptePct > 0) {
+          if (data.isEscompteDeduit) {
+            html += `
+              <div class="cascade-row cascade-sub"><span>- Escompte déduit (${data.escomptePct}%)</span><span>-${formatNum(data.escompteAmt)} DH</span></div>
+              <div class="cascade-row cascade-highlight">
+                <span>NET FINANCIER (Base TVA)</span>
+                <span>${formatNum(data.netFinancier)} DH</span>
+              </div>
+            `;
+          } else {
+            html += `
+              <div class="cascade-row cascade-sub" style="color:var(--amber-700);">
+                <span>Escompte conditionnel (${data.escomptePct}% si règlement anticipé = ${formatNum(data.escompteAmt)} DH)</span>
+                <span>Non déduit</span>
+              </div>
+            `;
+          }
+        }
+        if (data.port > 0) {
+          html += `<div class="cascade-row cascade-sub"><span>+ Port forfaitaire HT</span><span>+${formatNum(data.port)} DH</span></div>`;
+        }
+        html += `
+          <div class="cascade-row cascade-sub">
+            <span>+ TVA (${data.tvaRate}% sur ${formatNum(data.baseTVA)} DH)</span>
+            <span>+${formatNum(data.tvaAmt)} DH</span>
+          </div>
+          <div class="cascade-row cascade-total">
+            <span>${data.nature === "AVOIR" ? "NET À DÉDUIRE TTC" : "NET À PAYER TTC"}</span>
+            <span>${formatDH(data.netTTC)}</span>
+          </div>
+        `;
+        document.getElementById("preview-invoice-cascade").innerHTML = html;
+
+        document.getElementById("preview-entry-journal").textContent = `Journal : ${data.journal}`;
+        const entryTbody = document.getElementById("preview-entry-lines");
+        if (data.lines.length === 0) {
+          entryTbody.innerHTML = `<tr><td colspan="4" class="text-center" style="padding:1rem;color:var(--slate-400);">Saisissez un montant brut supérieur à 0</td></tr>`;
+        } else {
+          entryTbody.innerHTML = data.lines.map(l => `
+            <tr>
+              <td class="mono" style="color:#5eead4; font-weight:700;">${esc(l.account)}</td>
+              <td>${esc(getAccountLabel(l.account))}</td>
+              <td class="text-right">${l.debit > 0 ? formatNum(l.debit) : ""}</td>
+              <td class="text-right">${l.credit > 0 ? formatNum(l.credit) : ""}</td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      function createJournalEntryFromInvoice(invObj) {
+        // Reconstruct lines from stored invoice object
+        const isVente = invObj.direction === "VENTE";
+        const isAvoir = invObj.nature === "AVOIR";
+        const journal = isVente ? "VTE" : "ACH";
+        const isEscompteDeduit = invObj.escompteRegime !== "CONDITIONNEL";
+        const escompteAmt = round2(invObj.netCommercial * ((invObj.escomptePct || 0) / 100));
+
+        let settlementAccount = invObj.tierCode;
+        if (invObj.payment === "BANQUE") settlementAccount = "5141";
+        if (invObj.payment === "CAISSE") settlementAccount = "5161";
+
+        const rawLines = [];
+        if (isVente) {
+          if (invObj.netTTC > 0) {
+            rawLines.push({ account: settlementAccount, label: `${isAvoir ? "Avoir" : "Facture"} ${invObj.num} — ${invObj.tierLabel}`, debit: invObj.netTTC, credit: 0 });
+          }
+          if (isEscompteDeduit && escompteAmt > 0) {
+            rawLines.push({ account: "6386", label: `Escompte accordé (${invObj.escomptePct}%) — ${invObj.num}`, debit: escompteAmt, credit: 0 });
+          }
+          if (invObj.netCommercial > 0) {
+            rawLines.push({ account: "7111", label: `Ventes marchandises (Net Com.) — ${invObj.num}`, debit: 0, credit: invObj.netCommercial });
+          }
+          if (invObj.port > 0) {
+            rawLines.push({ account: "71276", label: `Port forfaitaire facturé — ${invObj.num}`, debit: 0, credit: invObj.port });
+          }
+          if (invObj.tvaAmount > 0) {
+            rawLines.push({ account: "4455", label: `État - TVA facturée (${invObj.tvaRate}%) — ${invObj.num}`, debit: 0, credit: invObj.tvaAmount });
+          }
+        } else {
+          if (invObj.netCommercial > 0) {
+            rawLines.push({ account: "6111", label: `Achats marchandises (Net Com.) — ${invObj.num}`, debit: invObj.netCommercial, credit: 0 });
+          }
+          if (invObj.port > 0) {
+            rawLines.push({ account: "61425", label: `Transports sur achats — ${invObj.num}`, debit: invObj.port, credit: 0 });
+          }
+          if (invObj.tvaAmount > 0) {
+            rawLines.push({ account: "34552", label: `État - TVA récupérable (${invObj.tvaRate}%) — ${invObj.num}`, debit: invObj.tvaAmount, credit: 0 });
+          }
+          if (invObj.netTTC > 0) {
+            rawLines.push({ account: settlementAccount, label: `${isAvoir ? "Avoir" : "Facture"} ${invObj.num} — ${invObj.tierLabel}`, debit: 0, credit: invObj.netTTC });
+          }
+          if (isEscompteDeduit && escompteAmt > 0) {
+            rawLines.push({ account: "7386", label: `Escompte obtenu (${invObj.escomptePct}%) — ${invObj.num}`, debit: 0, credit: escompteAmt });
+          }
+        }
+
+        const entryId = `ent-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+        const entry = {
+          id: entryId,
+          journal,
+          date: invObj.date,
+          piece: invObj.num,
+          libelle: `${isVente ? "Vente" : "Achat"} (${invObj.nature}) — ${invObj.tierLabel}`,
+          status: "BROUILLARD",
+          contrePassee: false,
+          invoiceId: invObj.id,
+          lines: rawLines.map((l, idx) => ({
+            id: `l-${entryId}-${idx}`,
+            account: l.account,
+            label: l.label,
+            debit: isAvoir ? l.credit : l.debit,
+            credit: isAvoir ? l.debit : l.credit,
+            lettrage: ""
+          }))
+        };
+
+        appState.entries.push(entry);
+        invObj.comptabilisee = true;
+        invObj.entryId = entryId;
+      }
+
+      function postInvoiceFromForm() {
+        const data = computeInvoiceData();
+        if (data.brut <= 0 && data.port <= 0) {
+          showToast("Veuillez saisir un montant brut valide avant de comptabiliser.", "error");
+          return;
+        }
+        // Prevent duplicate invoice number
+        if (appState.invoices.some(i => i.num.toLowerCase() === data.num.toLowerCase())) {
+          showToast(`Le numéro de facture "${data.num}" existe déjà dans le registre.`, "error");
+          return;
+        }
+
+        const invId = `inv-${Date.now()}`;
+        const newInv = {
+          id: invId,
+          date: data.date,
+          num: data.num,
+          direction: data.direction,
+          nature: data.nature,
+          tierCode: data.tierCode,
+          tierLabel: data.tierLabel,
+          desc: data.desc,
+          payment: data.payment,
+          brut: data.brut,
+          rabaisPct: data.rabaisPct,
+          remisePct: data.remisePct,
+          ristournePct: data.ristournePct,
+          netCommercial: data.netCommercial,
+          escomptePct: data.escomptePct,
+          escompteRegime: data.escompteRegime,
+          netFinancier: data.netFinancier,
+          port: data.port,
+          tvaRate: data.tvaRate,
+          tvaAmount: data.tvaAmt,
+          netTTC: data.netTTC,
+          comptabilisee: false,
+          entryId: null
+        };
+
+        appState.invoices.unshift(newInv);
+        createJournalEntryFromInvoice(newInv);
+
+        // Auto-increment invoice number
+        const match = data.num.match(/^(.*?)(\d+)$/);
+        if (match) {
+          const nextNum = String(Number(match[2]) + 1).padStart(match[2].length, "0");
+          document.getElementById("inv-num").value = match[1] + nextNum;
+        }
+
+        saveState();
+        updateInvoicePreview();
+        showToast(`Facture ${data.num} enregistrée et comptabilisée dans ${data.journal} (Brouillard).`, "success");
+      }
+
+      function renderInvoiceHistory() {
+        const tbody = document.getElementById("invoice-history-tbody");
+        if (appState.invoices.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="text-center" style="padding:1.5rem;color:var(--slate-400);">Aucune facture enregistrée dans ce dossier.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = appState.invoices.map(inv => `
+          <tr>
+            <td>${esc(inv.date)}</td>
+            <td class="mono" style="font-weight:700;">${esc(inv.num)}</td>
+            <td>
+              <span class="badge ${inv.direction === "VENTE" ? "badge-emerald" : "badge-indigo"}">${esc(inv.direction)}</span>
+              <span class="badge ${inv.nature === "AVOIR" ? "badge-rose" : "badge-slate"}">${esc(inv.nature)}</span>
+            </td>
+            <td>${esc(inv.tierCode)} — ${esc(inv.tierLabel)}</td>
+            <td class="text-right">${formatNum(inv.netCommercial)}</td>
+            <td class="text-right">${formatNum(inv.tvaAmount)}</td>
+            <td class="text-right" style="font-weight:700;">${formatDH(inv.netTTC)}</td>
+            <td class="text-center">
+              ${inv.comptabilisee
+                ? `<span class="badge badge-emerald">Comptabilisée</span>`
+                : `<span class="badge badge-amber">Non comptabilisée</span>`}
+            </td>
+            <td class="text-center">
+              ${!inv.comptabilisee
+                ? `<button type="button" data-action="repost-invoice" data-id="${esc(inv.id)}" class="btn btn-teal btn-sm">Comptabiliser</button>`
+                : `<span style="font-size:0.72rem;color:var(--slate-400);">—</span>`}
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      // =========================================================================
+      // 7. JOURNAUX AUXILIAIRES, SAISIE MANUELLE & CONTRE-PASSATION
+      // =========================================================================
+      function initEntryForm() {
+        const today = new Date().toISOString().slice(0, 10);
+        if (!document.getElementById("entry-date").value) {
+          document.getElementById("entry-date").value = today;
+        }
+        if (formLinesState.length === 0) {
+          formLinesState = [
+            { account: "", label: "", debit: "", credit: "" },
+            { account: "", label: "", debit: "", credit: "" }
+          ];
+        }
+        renderEntryFormLines();
+      }
+
+      function recalcEntryFormTotals() {
+        let totD = 0;
+        let totC = 0;
+        formLinesState.forEach(l => {
+          totD += Number(l.debit) || 0;
+          totC += Number(l.credit) || 0;
+        });
+        totD = round2(totD);
+        totC = round2(totC);
+        document.getElementById("form-total-debit").textContent = formatNum(totD);
+        document.getElementById("form-total-credit").textContent = formatNum(totC);
+
+        const statusEl = document.getElementById("form-balance-status");
+        const diff = round2(Math.abs(totD - totC));
+        if (totD > 0 && diff === 0) {
+          statusEl.innerHTML = `<span class="badge badge-emerald">Équilibrée</span>`;
+        } else {
+          statusEl.innerHTML = `<span class="badge badge-rose">Écart : ${formatNum(diff)}</span>`;
+        }
+      }
+
+      function renderEntryFormLines() {
+        const tbody = document.getElementById("entry-form-lines");
+        tbody.innerHTML = formLinesState.map((line, idx) => {
+          const accExists = appState.pcm.some(a => a.code === line.account);
+          return `
+            <tr data-line-idx="${idx}">
+              <td>
+                <input type="text" list="pcm-datalist" data-field="account" value="${esc(line.account)}"
+                  placeholder="Code ou nom..."
+                  class="form-control form-control-sm mono ${line.account && !accExists ? "input-warn" : ""}" />
+              </td>
+              <td>
+                <input type="text" data-field="label" value="${esc(line.label)}"
+                  placeholder="Libellé de la ligne..."
+                  class="form-control form-control-sm" />
+              </td>
+              <td>
+                <input type="number" step="0.01" min="0" data-field="debit" value="${esc(line.debit)}"
+                  placeholder="0.00"
+                  class="form-control form-control-sm text-right tabular-nums" />
+              </td>
+              <td>
+                <input type="number" step="0.01" min="0" data-field="credit" value="${esc(line.credit)}"
+                  placeholder="0.00"
+                  class="form-control form-control-sm text-right tabular-nums" />
+              </td>
+              <td class="text-center">
+                <button type="button" data-action="auto-balance" data-idx="${idx}" class="btn btn-slate btn-sm" title="Solder cette ligne">Équil.</button>
+                <button type="button" data-action="remove-line" data-idx="${idx}" class="btn btn-rose-soft btn-sm" title="Supprimer">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+        recalcEntryFormTotals();
+      }
+
+      function resetEntryForm() {
+        document.getElementById("edit-entry-id").value = "";
+        document.getElementById("entry-form-title").textContent = "Nouvelle Écriture Comptable";
+        document.getElementById("cancel-edit-btn").classList.add("hidden");
+        document.getElementById("entry-piece").value = "";
+        document.getElementById("entry-libelle").value = "";
+        formLinesState = [
+          { account: "", label: "", debit: "", credit: "" },
+          { account: "", label: "", debit: "", credit: "" }
+        ];
+        renderEntryFormLines();
+      }
+
+      function saveManualEntry() {
+        const journal = document.getElementById("entry-journal").value;
+        const date = document.getElementById("entry-date").value;
+        const piece = document.getElementById("entry-piece").value.trim();
+        const libelle = document.getElementById("entry-libelle").value.trim();
+        const editId = document.getElementById("edit-entry-id").value;
+
+        if (!ALLOWED_JOURNALS.has(journal)) {
+          showToast("Journal auxiliaire invalide.", "error");
+          return;
+        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !piece || !libelle) {
+          showToast("Veuillez remplir la Date, le N° Pièce et le Libellé général.", "error");
+          return;
+        }
+
+        // Check if editing a locked entry
+        if (editId) {
+          const target = appState.entries.find(e => e.id === editId);
+          if (!target) {
+            showToast("L'écriture en cours de modification est introuvable.", "error");
+            return;
+          }
+          if (target.status === "VALIDEE") {
+            showToast("Action impossible (Loi 9-88) : cette écriture est VALIDÉE et verrouillée. Utilisez la contre-passation.", "error");
+            return;
+          }
+        }
+
+        const validLines = [];
+        let totD = 0;
+        let totC = 0;
+
+        for (const l of formLinesState) {
+          const d = round2(l.debit);
+          const c = round2(l.credit);
+          if (!l.account && d === 0 && c === 0) continue;
+
+          if (!appState.pcm.some(a => a.code === l.account)) {
+            showToast(`Le compte "${l.account}" n'existe pas dans le Plan Comptable Marocain.`, "error");
+            return;
+          }
+          if (d === 0 && c === 0) {
+            showToast(`La ligne du compte ${l.account} doit avoir un montant au Débit ou au Crédit.`, "error");
+            return;
+          }
+          totD = round2(totD + d);
+          totC = round2(totC + c);
+          validLines.push({
+            id: `l-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            account: l.account,
+            label: l.label.trim() || getAccountLabel(l.account),
+            debit: d,
+            credit: c,
+            lettrage: ""
+          });
+        }
+
+        if (validLines.length < 2) {
+          showToast("Une écriture doit comporter au moins 2 lignes comptables valides.", "error");
+          return;
+        }
+        if (totD <= 0 || Math.abs(totD - totC) >= 0.005) {
+          showToast(`Déséquilibre détecté : Débit (${formatNum(totD)}) ≠ Crédit (${formatNum(totC)}). Enregistrement bloqué.`, "error");
+          return;
+        }
+
+        if (editId) {
+          const idx = appState.entries.findIndex(e => e.id === editId);
+          appState.entries[idx] = {
+            ...appState.entries[idx],
+            journal,
+            date,
+            piece,
+            libelle,
+            lines: validLines
+          };
+          showToast("Écriture en brouillard mise à jour.", "success");
+        } else {
+          appState.entries.push({
+            id: `ent-${Date.now()}`,
+            journal,
+            date,
+            piece,
+            libelle,
+            status: "BROUILLARD",
+            contrePassee: false,
+            invoiceId: null,
+            lines: validLines
+          });
+          showToast(`Écriture enregistrée dans le journal ${journal} (Brouillard).`, "success");
+        }
+
+        resetEntryForm();
+        saveState();
+      }
+
+      function startEditEntry(entryId) {
+        const entry = appState.entries.find(e => e.id === entryId);
+        if (!entry) return;
+        if (entry.status === "VALIDEE") {
+          showToast("Modification interdite (Loi 9-88) : cette écriture est déjà VALIDÉE.", "error");
+          return;
+        }
+
+        document.getElementById("edit-entry-id").value = entry.id;
+        document.getElementById("entry-journal").value = entry.journal;
+        document.getElementById("entry-date").value = entry.date;
+        document.getElementById("entry-piece").value = entry.piece;
+        document.getElementById("entry-libelle").value = entry.libelle;
+        document.getElementById("entry-form-title").textContent = `Modification de l'écriture : ${entry.piece}`;
+        document.getElementById("cancel-edit-btn").classList.remove("hidden");
+
+        formLinesState = entry.lines.map(l => ({
+          account: l.account,
+          label: l.label,
+          debit: l.debit > 0 ? l.debit : "",
+          credit: l.credit > 0 ? l.credit : ""
+        }));
+        renderEntryFormLines();
+        document.getElementById("tab-journaux").scrollIntoView({ behavior: "smooth" });
+      }
+
+      function promptDeleteEntry(entryId) {
+        const entry = appState.entries.find(e => e.id === entryId);
+        if (!entry) return;
+        if (entry.status === "VALIDEE") {
+          showToast("Suppression interdite (Loi 9-88) : une écriture VALIDÉE est irrévocable.", "error");
+          return;
+        }
+
+        showConfirm(
+          "Supprimer cette écriture en Brouillard ?",
+          `Voulez-vous supprimer définitivement la pièce N° ${entry.piece} (${entry.libelle}) ?`,
+          () => {
+            // Unlink invoice if this entry was generated from an invoice
+            if (entry.invoiceId) {
+              const linkedInv = appState.invoices.find(inv => inv.id === entry.invoiceId);
+              if (linkedInv) {
+                linkedInv.comptabilisee = false;
+                linkedInv.entryId = null;
+              }
+            }
+            appState.entries = appState.entries.filter(e => e.id !== entryId);
+            if (document.getElementById("edit-entry-id").value === entryId) {
+              resetEntryForm();
+            }
+            saveState();
+            showToast(
+              entry.invoiceId
+                ? "Écriture supprimée. La facture associée est repassée en « Non comptabilisée »."
+                : "Écriture en brouillard supprimée.",
+              "success"
+            );
+          }
+        );
+      }
+
+      function promptValidateSingleEntry(entryId) {
+        const entry = appState.entries.find(e => e.id === entryId);
+        if (!entry || entry.status === "VALIDEE") return;
+
+        showConfirm(
+          "Valider définitivement cette écriture (Loi 9-88) ?",
+          `Conformément à la loi comptable marocaine, la pièce ${entry.piece} sera verrouillée et ne pourra plus être modifiée ni supprimée.`,
+          () => {
+            entry.status = "VALIDEE";
+            if (document.getElementById("edit-entry-id").value === entryId) {
+              resetEntryForm();
+            }
+            saveState();
+            showToast(`Pièce ${entry.piece} validée et verrouillée.`, "success");
+          }
+        );
+      }
+
+      function executeContrePassation(entryId, revDate, targetJournal) {
+        const entry = appState.entries.find(e => e.id === entryId);
+        if (!entry) return;
+        if (entry.status !== "VALIDEE") {
+          showToast("Seule une écriture VALIDÉE peut faire l'objet d'une contre-passation.", "error");
+          return;
+        }
+        if (entry.contrePassee) {
+          showToast("Cette écriture a déjà été contre-passée.", "warning");
+          return;
+        }
+
+        const cpId = `ent-cp-${Date.now()}`;
+        const reversal = {
+          id: cpId,
+          journal: targetJournal,
+          date: revDate,
+          piece: `CP-${entry.piece}`,
+          libelle: `Contre-passation pièce ${entry.piece} (${entry.libelle})`,
+          status: "BROUILLARD",
+          contrePassee: false,
+          invoiceId: null,
+          lines: entry.lines.map((l, idx) => ({
+            id: `l-${cpId}-${idx}`,
+            account: l.account,
+            label: `Annulation : ${l.label}`,
+            debit: l.credit,
+            credit: l.debit,
+            lettrage: ""
+          }))
+        };
+
+        entry.contrePassee = true;
+        appState.entries.push(reversal);
+        saveState();
+        showToast(`Contre-passation CP-${entry.piece} générée dans le journal ${targetJournal} (Brouillard).`, "success");
+      }
+
+      function renderJournaux() {
+        const container = document.getElementById("journal-entries-list");
+        const filtered = appState.entries
+          .filter(e => activeJournalFilter === "ALL" || e.journal === activeJournalFilter)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="text-center" style="padding:2.5rem;color:var(--slate-400);">Aucune écriture dans ce journal.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(entry => {
+          const isLocked = entry.status === "VALIDEE";
+          const totD = entry.lines.reduce((s, l) => s + l.debit, 0);
+          const totC = entry.lines.reduce((s, l) => s + l.credit, 0);
+
+          let actionsHtml = "";
+          if (isLocked) {
+            actionsHtml += `<span class="badge badge-emerald">VALIDÉE (Verrouillée)</span>`;
+            if (entry.contrePassee) {
+              actionsHtml += ` <span class="badge badge-indigo">Contre-passée</span>`;
+            } else {
+              actionsHtml += ` <button type="button" data-action="contre-passer" data-id="${esc(entry.id)}" class="btn btn-slate btn-sm">Contre-passer</button>`;
+            }
+          } else {
+            actionsHtml += `
+              <span class="badge badge-amber">BROUILLARD</span>
+              <button type="button" data-action="validate-entry" data-id="${esc(entry.id)}" class="btn btn-emerald btn-sm">Valider</button>
+              <button type="button" data-action="edit-entry" data-id="${esc(entry.id)}" class="btn btn-slate btn-sm">Modifier</button>
+              <button type="button" data-action="delete-entry" data-id="${esc(entry.id)}" class="btn btn-rose-soft btn-sm">Supprimer</button>
+            `;
+          }
+
+          return `
+            <div class="entry-card ${isLocked ? "" : "brouillard"}">
+              <div class="entry-card-head">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+                  <span class="jnl-tag mono">${esc(entry.journal)}</span>
+                  <strong>${esc(entry.date)}</strong>
+                  <span class="mono" style="font-weight:700; color:var(--teal-700);">Pièce : ${esc(entry.piece)}</span>
+                  <span style="color:var(--slate-700);">— ${esc(entry.libelle)}</span>
+                </div>
+                <div class="no-print" style="display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem;">
+                  ${actionsHtml}
+                </div>
+              </div>
+              <div class="table-wrap" style="border:none; border-radius:0;">
+                <table class="data-table">
+                  <tbody class="tabular-nums">
+                    ${entry.lines.map(l => `
+                      <tr>
+                        <td class="mono" style="width:110px; font-weight:700;">${esc(l.account)}</td>
+                        <td style="${l.credit > 0 ? "padding-left:2rem;" : ""}">
+                          <div style="font-weight:600; color:var(--slate-900);">${esc(getAccountLabel(l.account))}</div>
+                          <div style="font-size:0.75rem; color:var(--slate-500);">${esc(l.label)}</div>
+                        </td>
+                        <td class="text-center" style="width:85px;">
+                          ${l.lettrage ? `<span class="badge badge-indigo mono">${esc(l.lettrage)}</span>` : ""}
+                        </td>
+                        <td class="text-right" style="width:130px; font-weight:600;">${l.debit > 0 ? formatNum(l.debit) : ""}</td>
+                        <td class="text-right" style="width:130px; font-weight:600;">${l.credit > 0 ? formatNum(l.credit) : ""}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                  <tfoot class="tabular-nums" style="background:var(--slate-50); border-top:1px solid var(--slate-200); font-size:0.76rem;">
+                    <tr>
+                      <td colspan="3" class="text-right" style="color:var(--slate-500);">Total pièce :</td>
+                      <td class="text-right">${formatNum(totD)}</td>
+                      <td class="text-right">${formatNum(totC)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // =========================================================================
+      // 8. LETTRAGE DES TIERS
+      // =========================================================================
+      function populateLettrageAccounts() {
+        const select = document.getElementById("lettrage-account-select");
+        const current = select.value;
+        const tierAccounts = appState.pcm.filter(a => a.code.startsWith("3421") || a.code.startsWith("4411"));
+        select.innerHTML = tierAccounts.map(a => `<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.label)}</option>`).join("");
+        if (tierAccounts.some(a => a.code === current)) {
+          select.value = current;
+        } else if (tierAccounts.some(a => a.code === "3421001")) {
+          select.value = "3421001";
+        }
+      }
+
+      function getNextLettrageCode() {
+        const idx = appState.nextLettrageIndex || 0;
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (idx < 26) return letters[idx];
+        return letters[Math.floor(idx / 26) - 1] + letters[idx % 26];
+      }
+
+      function updateLettrageSelectionBar() {
+        let sumD = 0;
+        let sumC = 0;
+        const sourceEntries = getFilteredEntriesForReports();
+        sourceEntries.forEach(e => {
+          e.lines.forEach(l => {
+            if (selectedLettrageLineIds.has(l.id)) {
+              sumD = round2(sumD + l.debit);
+              sumC = round2(sumC + l.credit);
+            }
+          });
+        });
+
+        const ecart = round2(Math.abs(sumD - sumC));
+        document.getElementById("lettrage-sel-debit").textContent = formatDH(sumD);
+        document.getElementById("lettrage-sel-credit").textContent = formatDH(sumC);
+
+        const ecartEl = document.getElementById("lettrage-sel-ecart");
+        ecartEl.textContent = formatDH(ecart);
+        ecartEl.style.color = (ecart === 0 && selectedLettrageLineIds.size > 0) ? "var(--emerald-700)" : "var(--rose-600)";
+
+        const btn = document.getElementById("btn-do-lettrage");
+        const nextCode = getNextLettrageCode();
+        btn.textContent = `Lettrer la sélection (Code ${nextCode})`;
+        btn.disabled = !(selectedLettrageLineIds.size >= 2 && ecart === 0 && sumD > 0);
+      }
+
+      function renderLettrage() {
+        const account = document.getElementById("lettrage-account-select").value;
+        const filter = document.getElementById("lettrage-status-filter").value;
+        const tbody = document.getElementById("lettrage-tbody");
+        const sourceEntries = getFilteredEntriesForReports();
+
+        const lines = [];
+        const existingCodes = new Set();
+
+        sourceEntries.forEach(e => {
+          e.lines.forEach(l => {
+            if (l.account === account) {
+              if (l.lettrage) existingCodes.add(l.lettrage);
+              if (filter === "NON_LETTREES" && l.lettrage) return;
+              if (filter === "LETTREES" && !l.lettrage) return;
+              lines.push({ ...l, date: e.date, journal: e.journal, piece: e.piece, entryStatus: e.status });
+            }
+          });
+        });
+
+        const codesContainer = document.getElementById("lettrage-existing-codes");
+        if (existingCodes.size > 0) {
+          codesContainer.innerHTML = `<span style="color:var(--slate-500);">Codes actifs :</span>` + Array.from(existingCodes).map(c => `
+            <span class="badge badge-indigo mono">
+              ${esc(c)}
+              <button type="button" data-action="unlettrer" data-code="${esc(c)}" style="background:none;border:none;color:inherit;font-weight:700;cursor:pointer;margin-left:0.2rem;" title="Délettrer ${esc(c)}">✕</button>
+            </span>
+          `).join("");
+        } else {
+          codesContainer.innerHTML = "";
+        }
+
+        if (lines.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="text-center" style="padding:2rem;color:var(--slate-400);">Aucune écriture trouvée pour ce tiers selon le filtre actif.</td></tr>`;
+        } else {
+          tbody.innerHTML = lines.map(l => `
+            <tr>
+              <td class="text-center no-print">
+                ${!l.lettrage
+                  ? `<input type="checkbox" data-action="toggle-lettrage" data-id="${esc(l.id)}" ${selectedLettrageLineIds.has(l.id) ? "checked" : ""} />`
+                  : `—`}
+              </td>
+              <td>${esc(l.date)}</td>
+              <td class="mono" style="font-weight:700;">${esc(l.journal)}</td>
+              <td class="mono" style="font-weight:700; color:var(--teal-700);">${esc(l.piece)}</td>
+              <td>${esc(l.label)}</td>
+              <td class="text-center">
+                <span class="badge ${l.entryStatus === "VALIDEE" ? "badge-emerald" : "badge-amber"}">${esc(l.entryStatus)}</span>
+              </td>
+              <td class="text-center">
+                ${l.lettrage ? `<span class="badge badge-indigo mono">${esc(l.lettrage)}</span>` : `<span style="font-size:0.74rem;color:var(--slate-400);">Ouvert</span>`}
+              </td>
+              <td class="text-right" style="font-weight:600;">${l.debit > 0 ? formatNum(l.debit) : ""}</td>
+              <td class="text-right" style="font-weight:600;">${l.credit > 0 ? formatNum(l.credit) : ""}</td>
+            </tr>
+          `).join("");
+        }
+        updateLettrageSelectionBar();
+      }
+
+      // =========================================================================
+      // 9. GRAND LIVRE, BALANCE GÉNÉRALE, CPC & BILAN (RESPECTING FILTER TOGGLE)
+      // =========================================================================
+      function renderGrandLivre() {
+        const sourceEntries = getFilteredEntriesForReports();
+        const used = new Set();
+        sourceEntries.forEach(e => e.lines.forEach(l => used.add(l.account)));
+        const activeCodes = Array.from(used).sort();
+
+        const select = document.getElementById("gl-account-select");
+        const currentVal = select.value || "ALL";
+        select.innerHTML = `<option value="ALL">Tous les comptes mouvementés (${activeCodes.length})</option>` +
+          activeCodes.map(c => `<option value="${esc(c)}">${esc(c)} — ${esc(getAccountLabel(c))}</option>`).join("");
+        if (currentVal === "ALL" || activeCodes.includes(currentVal)) {
+          select.value = currentVal;
+        }
+
+        const targetCodes = select.value === "ALL" ? activeCodes : [select.value];
+        const container = document.getElementById("grand-livre-container");
+
+        if (targetCodes.length === 0) {
+          container.innerHTML = `<div class="card text-center" style="padding:2.5rem;color:var(--slate-400);">Aucun mouvement comptable à afficher selon le filtre actif.</div>`;
+          return;
+        }
+
+        container.innerHTML = targetCodes.map(code => {
+          const rows = [];
+          let totD = 0;
+          let totC = 0;
+
+          sourceEntries
+            .slice()
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .forEach(e => {
+              e.lines.forEach(l => {
+                if (l.account === code) {
+                  totD = round2(totD + l.debit);
+                  totC = round2(totC + l.credit);
+                  rows.push({
+                    date: e.date,
+                    journal: e.journal,
+                    piece: e.piece,
+                    status: e.status,
+                    label: l.label,
+                    lettrage: l.lettrage,
+                    debit: l.debit,
+                    credit: l.credit
+                  });
+                }
+              });
+            });
+
+          const diff = round2(totD - totC);
+          const soldeText = diff > 0
+            ? `Solde Débiteur : ${formatDH(diff)}`
+            : diff < 0
+              ? `Solde Créditeur : ${formatDH(Math.abs(diff))}`
+              : `Compte Soldé (0,00 DH)`;
+
+          return `
+            <div class="card" style="padding:0; overflow:hidden;">
+              <div style="background:var(--slate-900); color:#fff; padding:0.75rem 1rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <span class="mono" style="background:var(--teal-600); padding:0.2rem 0.55rem; border-radius:0.35rem; font-weight:700;">${esc(code)}</span>
+                  <strong style="font-size:0.92rem;">${esc(getAccountLabel(code))}</strong>
+                </div>
+                <span class="badge ${diff > 0 ? "badge-sky" : diff < 0 ? "badge-amber" : "badge-emerald"}">${esc(soldeText)}</span>
+              </div>
+              <div class="table-wrap" style="border:none; border-radius:0;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Jnl</th>
+                      <th>N° Pièce</th>
+                      <th>Libellé</th>
+                      <th class="text-center">Statut</th>
+                      <th class="text-center">Lett.</th>
+                      <th class="text-right">Débit</th>
+                      <th class="text-right">Crédit</th>
+                    </tr>
+                  </thead>
+                  <tbody class="tabular-nums">
+                    ${rows.map(r => `
+                      <tr>
+                        <td>${esc(r.date)}</td>
+                        <td class="mono" style="font-weight:700;">${esc(r.journal)}</td>
+                        <td class="mono" style="color:var(--teal-700);">${esc(r.piece)}</td>
+                        <td>${esc(r.label)}</td>
+                        <td class="text-center"><span class="badge ${r.status === "VALIDEE" ? "badge-emerald" : "badge-amber"}">${esc(r.status)}</span></td>
+                        <td class="text-center mono" style="font-weight:700; color:var(--indigo-800);">${esc(r.lettrage || "")}</td>
+                        <td class="text-right">${r.debit > 0 ? formatNum(r.debit) : ""}</td>
+                        <td class="text-right">${r.credit > 0 ? formatNum(r.credit) : ""}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                  <tfoot class="tabular-nums">
+                    <tr>
+                      <td colspan="6" class="text-right">Totaux du compte ${esc(code)} :</td>
+                      <td class="text-right">${formatNum(totD)}</td>
+                      <td class="text-right">${formatNum(totC)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function computeAccountBalances() {
+        const sourceEntries = getFilteredEntriesForReports();
+        const map = {};
+        sourceEntries.forEach(e => {
+          e.lines.forEach(l => {
+            if (!map[l.account]) {
+              map[l.account] = { code: l.account, label: getAccountLabel(l.account), mvtD: 0, mvtC: 0 };
+            }
+            map[l.account].mvtD = round2(map[l.account].mvtD + l.debit);
+            map[l.account].mvtC = round2(map[l.account].mvtC + l.credit);
+          });
+        });
+
+        return Object.values(map)
+          .sort((a, b) => a.code.localeCompare(b.code))
+          .map(item => {
+            const diff = round2(item.mvtD - item.mvtC);
+            return {
+              ...item,
+              soldeD: diff > 0 ? diff : 0,
+              soldeC: diff < 0 ? Math.abs(diff) : 0
+            };
+          });
+      }
+
+      function renderBalance() {
+        const rows = computeAccountBalances();
+        const tbody = document.getElementById("balance-tbody");
+        const tfoot = document.getElementById("balance-tfoot");
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="padding:2rem;color:var(--slate-400);">Aucune donnée disponible pour la Balance selon le filtre actif.</td></tr>`;
+          tfoot.innerHTML = "";
+          return;
+        }
+
+        let sumMvtD = 0, sumMvtC = 0, sumSoldeD = 0, sumSoldeC = 0;
+
+        tbody.innerHTML = rows.map(r => {
+          sumMvtD = round2(sumMvtD + r.mvtD);
+          sumMvtC = round2(sumMvtC + r.mvtC);
+          sumSoldeD = round2(sumSoldeD + r.soldeD);
+          sumSoldeC = round2(sumSoldeC + r.soldeC);
+
+          return `
+            <tr>
+              <td class="mono" style="font-weight:700;">${esc(r.code)}</td>
+              <td>${esc(r.label)}</td>
+              <td class="text-right">${formatNum(r.mvtD)}</td>
+              <td class="text-right">${formatNum(r.mvtC)}</td>
+              <td class="text-right" style="font-weight:600; color:var(--sky-800);">${r.soldeD > 0 ? formatNum(r.soldeD) : "0,00"}</td>
+              <td class="text-right" style="font-weight:600; color:var(--amber-800);">${r.soldeC > 0 ? formatNum(r.soldeC) : "0,00"}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="2" class="text-right" style="text-transform:uppercase; font-size:0.75rem;">Totaux Généraux Balance :</td>
+            <td class="text-right" style="color:var(--teal-700);">${formatNum(sumMvtD)}</td>
+            <td class="text-right" style="color:var(--teal-700);">${formatNum(sumMvtC)}</td>
+            <td class="text-right" style="color:var(--sky-900);">${formatNum(sumSoldeD)}</td>
+            <td class="text-right" style="color:var(--amber-800);">${formatNum(sumSoldeC)}</td>
+          </tr>
+        `;
+      }
+
+      function renderCPCandBilan() {
+        const balances = computeAccountBalances();
+
+        const produits = balances.filter(b => b.code.startsWith("7"));
+        const charges = balances.filter(b => b.code.startsWith("6"));
+
+        const totalProduits = round2(produits.reduce((s, p) => s + (p.mvtC - p.mvtD), 0));
+        const totalCharges = round2(charges.reduce((s, c) => s + (c.mvtD - c.mvtC), 0));
+        const resultatNet = round2(totalProduits - totalCharges);
+
+        const sidebarRes = document.getElementById("sidebar-net-result");
+        sidebarRes.textContent = formatDH(resultatNet);
+        sidebarRes.style.color = resultatNet >= 0 ? "#5eead4" : "#fda4af";
+
+        const badge = document.getElementById("cpc-result-badge");
+        if (resultatNet >= 0) {
+          badge.textContent = `Bénéfice : +${formatDH(resultatNet)}`;
+          badge.className = "badge badge-emerald";
+        } else {
+          badge.textContent = `Perte : ${formatDH(resultatNet)}`;
+          badge.className = "badge badge-rose";
+        }
+
+        document.getElementById("cpc-content").innerHTML = `
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--slate-500); margin-bottom:0.4rem;">I. Produits (Classe 7)</div>
+            ${produits.length === 0 ? `<p style="font-size:0.78rem;color:var(--slate-400);">Aucun produit</p>` : produits.map(p => `
+              <div class="cascade-row" style="border-bottom:1px solid var(--slate-100);">
+                <span><strong class="mono">${esc(p.code)}</strong> ${esc(p.label)}</span>
+                <strong>${formatNum(p.mvtC - p.mvtD)}</strong>
+              </div>
+            `).join("")}
+            <div class="cascade-row cascade-highlight">
+              <span>Total des Produits</span>
+              <span>${formatDH(totalProduits)}</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; color:var(--slate-500); margin-bottom:0.4rem;">II. Charges (Classe 6)</div>
+            ${charges.length === 0 ? `<p style="font-size:0.78rem;color:var(--slate-400);">Aucune charge</p>` : charges.map(c => `
+              <div class="cascade-row" style="border-bottom:1px solid var(--slate-100);">
+                <span><strong class="mono">${esc(c.code)}</strong> ${esc(c.label)}</span>
+                <strong>${formatNum(c.mvtD - c.mvtC)}</strong>
+              </div>
+            `).join("")}
+            <div class="cascade-row cascade-highlight">
+              <span>Total des Charges</span>
+              <span>${formatDH(totalCharges)}</span>
+            </div>
+          </div>
+
+          <div class="cascade-row" style="padding:0.75rem; border-radius:0.5rem; font-weight:800; background:${resultatNet >= 0 ? "var(--emerald-50)" : "var(--rose-50)"}; color:${resultatNet >= 0 ? "var(--emerald-800)" : "var(--rose-800)"};">
+            <span>III. RÉSULTAT NET (Produits - Charges)</span>
+            <span>${formatDH(resultatNet)}</span>
+          </div>
+        `;
+
+        // Bilan Simplifié (Classes 1 à 5)
+        const actifItems = [];
+        const passifItems = [];
+
+        balances.forEach(b => {
+          const cls = b.code[0];
+          if (cls === "2" || cls === "3" || cls === "5") {
+            if (b.soldeD > 0) actifItems.push({ code: b.code, label: b.label, amount: b.soldeD });
+          }
+          if (cls === "1" || cls === "4" || cls === "5") {
+            if (b.soldeC > 0) passifItems.push({ code: b.code, label: b.label, amount: b.soldeC });
+          }
+          if ((cls === "1" || cls === "4") && b.soldeD > 0) {
+            actifItems.push({ code: b.code, label: b.label, amount: b.soldeD });
+          }
+          if ((cls === "2" || cls === "3") && b.soldeC > 0) {
+            passifItems.push({ code: b.code, label: b.label, amount: b.soldeC });
+          }
+        });
+
+        if (resultatNet !== 0) {
+          passifItems.push({
+            code: resultatNet >= 0 ? "1191" : "1199",
+            label: resultatNet >= 0 ? "Résultat net (Bénéfice)" : "Résultat net (Perte)",
+            amount: resultatNet
+          });
+        }
+
+        const totalActif = round2(actifItems.reduce((s, i) => s + i.amount, 0));
+        const totalPassif = round2(passifItems.reduce((s, i) => s + i.amount, 0));
+        const isBalanced = round2(Math.abs(totalActif - totalPassif)) === 0;
+
+        const bilanBadge = document.getElementById("bilan-balance-badge");
+        bilanBadge.textContent = isBalanced ? "Actif = Passif ✓" : "Écart Bilan";
+        bilanBadge.className = isBalanced ? "badge badge-emerald" : "badge badge-rose";
+
+        document.getElementById("bilan-content").innerHTML = `
+          <div style="border:1px solid var(--slate-200); border-radius:0.5rem; padding:0.75rem; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="font-size:0.75rem; font-weight:800; color:var(--sky-800); border-bottom:1px solid var(--slate-200); padding-bottom:0.35rem; margin-bottom:0.5rem;">ACTIF (Emplois)</div>
+              ${actifItems.length === 0 ? `<p style="font-size:0.75rem;color:var(--slate-400);">Aucun actif</p>` : actifItems.map(a => `
+                <div class="cascade-row" style="font-size:0.76rem;">
+                  <span><strong class="mono">${esc(a.code)}</strong> ${esc(a.label)}</span>
+                  <strong>${formatNum(a.amount)}</strong>
+                </div>
+              `).join("")}
+            </div>
+            <div class="cascade-row" style="border-top:2px solid var(--slate-800); margin-top:0.75rem; padding-top:0.45rem; font-weight:800; font-size:0.8rem;">
+              <span>TOTAL ACTIF</span>
+              <span>${formatDH(totalActif)}</span>
+            </div>
+          </div>
+
+          <div style="border:1px solid var(--slate-200); border-radius:0.5rem; padding:0.75rem; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="font-size:0.75rem; font-weight:800; color:var(--amber-800); border-bottom:1px solid var(--slate-200); padding-bottom:0.35rem; margin-bottom:0.5rem;">PASSIF (Ressources)</div>
+              ${passifItems.length === 0 ? `<p style="font-size:0.75rem;color:var(--slate-400);">Aucun passif</p>` : passifItems.map(p => `
+                <div class="cascade-row" style="font-size:0.76rem;">
+                  <span><strong class="mono">${esc(p.code)}</strong> ${esc(p.label)}</span>
+                  <strong style="${p.amount < 0 ? "color:var(--rose-600);" : ""}">${formatNum(p.amount)}</strong>
+                </div>
+              `).join("")}
+            </div>
+            <div class="cascade-row" style="border-top:2px solid var(--slate-800); margin-top:0.75rem; padding-top:0.45rem; font-weight:800; font-size:0.8rem;">
+              <span>TOTAL PASSIF</span>
+              <span>${formatDH(totalPassif)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 10. PLAN COMPTABLE MAROCAIN (PCM)
+      // =========================================================================
+      function updatePCMDataList() {
+        const dl = document.getElementById("pcm-datalist");
+        dl.innerHTML = appState.pcm
+          .slice()
+          .sort((a, b) => a.code.localeCompare(b.code))
+          .map(a => `<option value="${esc(a.code)} — ${esc(a.label)}"></option>`)
+          .join("");
+      }
+
+      function renderPCM() {
+        const search = document.getElementById("pcm-search").value.toLowerCase().trim();
+        const clsFilter = document.getElementById("pcm-class-filter").value;
+
+        const filtered = appState.pcm
+          .filter(a => {
+            if (clsFilter !== "ALL" && !a.code.startsWith(clsFilter)) return false;
+            if (search && !a.code.includes(search) && !a.label.toLowerCase().includes(search)) return false;
+            return true;
+          })
+          .sort((a, b) => a.code.localeCompare(b.code));
+
+        const tbody = document.getElementById("pcm-tbody");
+        tbody.innerHTML = filtered.map(a => `
+          <tr>
+            <td class="mono" style="font-weight:700; color:var(--teal-700);">${esc(a.code)}</td>
+            <td style="font-weight:500;">${esc(a.label)}</td>
+            <td style="font-size:0.75rem; color:var(--slate-500);">${esc(CLASS_NAMES[a.code[0]] || "")}</td>
+          </tr>
+        `).join("");
+      }
+
+      // =========================================================================
+      // 11. MODE BANNERS & GLOBAL REFRESH
+      // =========================================================================
+      function updateModeBanners() {
+        const pill = document.getElementById("header-mode-pill");
+        const bannerIds = ["lettrage-mode-banner", "gl-mode-banner", "balance-mode-banner", "cpc-mode-banner"];
+
+        if (includeBrouillard) {
+          pill.textContent = "Provisoire (+Brouillard)";
+          pill.className = "status-pill-header pill-prov";
+          bannerIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+              el.className = "mode-banner mode-banner-prov no-print";
+              el.innerHTML = `<span><strong>Mode Provisoire actif :</strong> Cet état inclut les écritures <strong>VALIDÉES</strong> et les écritures en <strong>BROUILLARD</strong>.</span>`;
+            }
+          });
+        } else {
+          pill.textContent = "Définitif (Validées)";
+          pill.className = "status-pill-header pill-def";
+          bannerIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+              el.className = "mode-banner mode-banner-def no-print";
+              el.innerHTML = `<span><strong>Mode Définitif (Loi 9-88) :</strong> Cet état est calculé uniquement sur les écritures <strong>VALIDÉES</strong> (Brouillard exclu).</span>`;
+            }
+          });
+        }
+      }
+
+      function refreshAllViews() {
+        document.getElementById("dossier-subtitle").textContent = `Dossier : ${appState.dossierName}`;
+        const validatedCount = appState.entries.filter(e => e.status === "VALIDEE").length;
+        const brouillardCount = appState.entries.length - validatedCount;
+        document.getElementById("sidebar-entries-count").textContent = `${validatedCount} / ${appState.entries.length}`;
+        document.getElementById("badge-brouillard").textContent = String(brouillardCount);
+
+        updateModeBanners();
+        updatePCMDataList();
+        populateInvoiceTiers();
+        renderInvoiceHistory();
+        renderJournaux();
+        populateLettrageAccounts();
+        renderLettrage();
+        renderGrandLivre();
+        renderBalance();
+        renderCPCandBilan();
+        renderPCM();
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-section").forEach(sec => sec.classList.add("hidden"));
+        const target = document.getElementById(`tab-${tabId}`);
+        if (target) target.classList.remove("hidden");
+
+        document.querySelectorAll("#sidebar-nav-container .nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tabId);
+        });
+
+        document.getElementById("sidebar").classList.remove("open");
+        refreshAllViews();
+      }
+
+      // =========================================================================
+      // 12. EVENT DELEGATION & INITIALIZATION (NO INLINE HANDLERS)
+      // =========================================================================
+      function bindEvents() {
+        // Mobile menu
+        document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.toggle("open");
+        });
+
+        // Sidebar navigation delegation
+        document.getElementById("sidebar-nav-container").addEventListener("click", (e) => {
+          const btn = e.target.closest(".nav-btn");
+          if (btn && btn.dataset.tab) {
+            switchTab(btn.dataset.tab);
+          }
+        });
+
+        // Brouillard toggle
+        document.getElementById("toggle-include-brouillard").addEventListener("change", (e) => {
+          includeBrouillard = e.target.checked;
+          selectedLettrageLineIds.clear();
+          refreshAllViews();
+        });
+
+        // Top toolbar actions
+        document.getElementById("btn-load-sample").addEventListener("click", () => {
+          showConfirm(
+            "Charger l'Exercice Type (OFPPT) ?",
+            "Ceci remplacera les écritures actuelles par l'exercice pédagogique complet de la Société Atlas Distribution SARL.",
+            () => {
+              appState = generateSampleData();
+              selectedLettrageLineIds.clear();
+              resetEntryForm();
+              saveState();
+              updateInvoicePreview();
+              showToast("Exercice type chargé avec succès.", "success");
+            }
+          );
+        });
+
+        document.getElementById("btn-reset-dossier").addEventListener("click", () => {
+          showConfirm(
+            "Créer un Nouveau Dossier Vierge ?",
+            "Toutes les écritures et factures actuelles seront effacées pour démarrer à zéro (le Plan Comptable Marocain est conservé).",
+            () => {
+              appState = {
+                dossierName: "Nouveau Dossier Comptable — Exercice 2026",
+                pcm: JSON.parse(JSON.stringify(DEFAULT_PCM)),
+                entries: [],
+                invoices: [],
+                nextLettrageIndex: 0
+              };
+              selectedLettrageLineIds.clear();
+              resetEntryForm();
+              saveState();
+              updateInvoicePreview();
+              showToast("Nouveau dossier vierge prêt pour la saisie.", "success");
+            }
+          );
+        });
+
+        document.getElementById("btn-export-json").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `ComptaPro_Maroc_${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast("Dossier exporté en JSON.", "success");
+        });
+
+        document.getElementById("import-json-input").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              const validation = validateImportedDossier(parsed);
+              if (!validation.ok) {
+                showToast(`Import refusé : ${validation.error}`, "error");
+                return;
+              }
+              const currentHasValidated = appState.entries.some(x => x.status === "VALIDEE");
+              if (currentHasValidated || validation.hasValidatedInImport) {
+                showConfirm(
+                  "Confirmer l'importation du dossier JSON ?",
+                  "Le dossier actuel ou le fichier importé contient des écritures VALIDÉES (Loi 9-88). L'importation remplacera intégralement les données actuelles.",
+                  () => {
+                    appState = validation.data;
+                    selectedLettrageLineIds.clear();
+                    resetEntryForm();
+                    saveState();
+                    updateInvoicePreview();
+                    showToast("Dossier JSON validé et importé avec succès.", "success");
+                  }
+                );
+              } else {
+                appState = validation.data;
+                selectedLettrageLineIds.clear();
+                resetEntryForm();
+                saveState();
+                updateInvoicePreview();
+                showToast("Dossier JSON importé avec succès.", "success");
+              }
+            } catch (err) {
+              showToast("Fichier JSON syntaxiquement invalide.", "error");
+            }
+            e.target.value = "";
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+        // Facturation Segmented Controls & Live Inputs
+        document.getElementById("inv-dir-group").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-dir]");
+          if (!btn) return;
+          invoiceUI.direction = btn.dataset.dir;
+          document.querySelectorAll("#inv-dir-group .seg-btn").forEach(b => {
+            b.className = b === btn ? "seg-btn active-teal" : "seg-btn";
+          });
+          document.getElementById("inv-tier-label").textContent = invoiceUI.direction === "VENTE" ? "Client (3421*)" : "Fournisseur (4411*)";
+          document.getElementById("target-journal-badge").textContent = invoiceUI.direction === "VENTE" ? "VTE" : "ACH";
+          populateInvoiceTiers();
+          updateInvoicePreview();
+        });
+
+        document.getElementById("inv-nat-group").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-nat]");
+          if (!btn) return;
+          invoiceUI.nature = btn.dataset.nat;
+          document.querySelectorAll("#inv-nat-group .seg-btn").forEach(b => {
+            if (b !== btn) b.className = "seg-btn";
+            else b.className = invoiceUI.nature === "DOIT" ? "seg-btn active-dark" : "seg-btn active-rose";
+          });
+          updateInvoicePreview();
+        });
+
+        ["inv-tier", "inv-num", "inv-date", "inv-desc", "inv-payment", "inv-brut", "inv-rabais", "inv-remise", "inv-ristourne", "inv-escompte", "inv-escompte-regime", "inv-port", "inv-tva-rate"].forEach(id => {
+          const el = document.getElementById(id);
+          el.addEventListener("input", updateInvoicePreview);
+          el.addEventListener("change", updateInvoicePreview);
+        });
+
+        document.getElementById("btn-post-invoice").addEventListener("click", postInvoiceFromForm);
+
+        // Repost unposted invoice via delegation
+        document.getElementById("invoice-history-tbody").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-action='repost-invoice']");
+          if (!btn) return;
+          const inv = appState.invoices.find(i => i.id === btn.dataset.id);
+          if (!inv || inv.comptabilisee) return;
+          createJournalEntryFromInvoice(inv);
+          saveState();
+          showToast(`Facture ${inv.num} recomptabilisée dans le journal (Brouillard).`, "success");
+        });
+
+        // Entry Form Lines Delegation
+        document.getElementById("btn-add-form-line").addEventListener("click", () => {
+          formLinesState.push({ account: "", label: "", debit: "", credit: "" });
+          renderEntryFormLines();
+        });
+
+        const entryLinesTbody = document.getElementById("entry-form-lines");
+        entryLinesTbody.addEventListener("change", (e) => {
+          const tr = e.target.closest("tr[data-line-idx]");
+          if (!tr) return;
+          const idx = Number(tr.dataset.lineIdx);
+          if (e.target.dataset.field === "account") {
+            const codeOnly = e.target.value.split("—")[0].trim();
+            formLinesState[idx].account = codeOnly;
+            const found = appState.pcm.find(a => a.code === codeOnly);
+            if (found && !formLinesState[idx].label) {
+              formLinesState[idx].label = found.label;
+            }
+            renderEntryFormLines();
+          }
+        });
+
+        entryLinesTbody.addEventListener("input", (e) => {
+          const tr = e.target.closest("tr[data-line-idx]");
+          if (!tr) return;
+          const idx = Number(tr.dataset.lineIdx);
+          const field = e.target.dataset.field;
+          if (!field || field === "account") return;
+
+          formLinesState[idx][field] = e.target.value;
+          if (field === "debit" && Number(e.target.value) > 0) {
+            formLinesState[idx].credit = "";
+            tr.querySelector("input[data-field='credit']").value = "";
+          } else if (field === "credit" && Number(e.target.value) > 0) {
+            formLinesState[idx].debit = "";
+            tr.querySelector("input[data-field='debit']").value = "";
+          }
+          recalcEntryFormTotals();
+        });
+
+        entryLinesTbody.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-action]");
+          if (!btn) return;
+          const idx = Number(btn.dataset.idx);
+          if (btn.dataset.action === "auto-balance") {
+            let sumD = 0, sumC = 0;
+            formLinesState.forEach((l, i) => {
+              if (i !== idx) {
+                sumD += Number(l.debit) || 0;
+                sumC += Number(l.credit) || 0;
+              }
+            });
+            const diff = round2(sumD - sumC);
+            if (diff > 0) {
+              formLinesState[idx].debit = "";
+              formLinesState[idx].credit = diff.toFixed(2);
+            } else if (diff < 0) {
+              formLinesState[idx].debit = Math.abs(diff).toFixed(2);
+              formLinesState[idx].credit = "";
+            }
+            renderEntryFormLines();
+          } else if (btn.dataset.action === "remove-line") {
+            if (formLinesState.length <= 2) {
+              showToast("Une écriture comptable nécessite au moins 2 lignes.", "warning");
+              return;
+            }
+            formLinesState.splice(idx, 1);
+            renderEntryFormLines();
+          }
+        });
+
+        document.getElementById("btn-save-entry").addEventListener("click", saveManualEntry);
+        document.getElementById("cancel-edit-btn").addEventListener("click", resetEntryForm);
+
+        document.getElementById("btn-validate-all").addEventListener("click", () => {
+          const count = appState.entries.filter(e => e.status === "BROUILLARD").length;
+          if (count === 0) {
+            showToast("Aucune écriture en brouillard à valider.", "warning");
+            return;
+          }
+          showConfirm(
+            `Valider les ${count} écritures en Brouillard ?`,
+            "Toutes les écritures en brouillard seront définitivement verrouillées conformément à la Loi 9-88.",
+            () => {
+              appState.entries.forEach(e => {
+                if (e.status === "BROUILLARD") e.status = "VALIDEE";
+              });
+              resetEntryForm();
+              saveState();
+              showToast(`${count} écriture(s) validée(s) avec succès.`, "success");
+            }
+          );
+        });
+
+        // Journal Filter Pills
+        document.getElementById("journal-filter-pills").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-jfilter]");
+          if (!btn) return;
+          activeJournalFilter = btn.dataset.jfilter;
+          document.querySelectorAll("#journal-filter-pills button").forEach(b => {
+            b.className = b === btn ? "btn btn-dark btn-sm" : "btn btn-slate btn-sm";
+          });
+          renderJournaux();
+        });
+
+        // Journal Entries List Actions Delegation
+        document.getElementById("journal-entries-list").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-action]");
+          if (!btn) return;
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+
+          if (action === "validate-entry") promptValidateSingleEntry(id);
+          else if (action === "edit-entry") startEditEntry(id);
+          else if (action === "delete-entry") promptDeleteEntry(id);
+          else if (action === "contre-passer") {
+            const entry = appState.entries.find(x => x.id === id);
+            if (!entry) return;
+            if (entry.status !== "VALIDEE") {
+              showToast("Seule une écriture VALIDÉE peut être contre-passée.", "error");
+              return;
+            }
+            if (entry.contrePassee) {
+              showToast("Cette écriture a déjà été contre-passée.", "warning");
+              return;
+            }
+            openContrePassationModal(entry);
+          }
+        });
+
+        // Lettrage Events
+        document.getElementById("lettrage-account-select").addEventListener("change", () => {
+          selectedLettrageLineIds.clear();
+          renderLettrage();
+        });
+        document.getElementById("lettrage-status-filter").addEventListener("change", () => {
+          selectedLettrageLineIds.clear();
+          renderLettrage();
+        });
+        document.getElementById("lettrage-tbody").addEventListener("change", (e) => {
+          if (e.target.dataset.action === "toggle-lettrage") {
+            const id = e.target.dataset.id;
+            if (e.target.checked) selectedLettrageLineIds.add(id);
+            else selectedLettrageLineIds.delete(id);
+            updateLettrageSelectionBar();
+          }
+        });
+        document.getElementById("btn-do-lettrage").addEventListener("click", () => {
+          const code = getNextLettrageCode();
+          appState.entries.forEach(e => {
+            e.lines.forEach(l => {
+              if (selectedLettrageLineIds.has(l.id)) {
+                l.lettrage = code;
+              }
+            });
+          });
+          appState.nextLettrageIndex = (appState.nextLettrageIndex || 0) + 1;
+          selectedLettrageLineIds.clear();
+          saveState();
+          showToast(`Lettrage "${code}" appliqué avec succès.`, "success");
+        });
+        document.getElementById("lettrage-existing-codes").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-action='unlettrer']");
+          if (!btn) return;
+          const code = btn.dataset.code;
+          const account = document.getElementById("lettrage-account-select").value;
+          appState.entries.forEach(ent => {
+            ent.lines.forEach(l => {
+              if (l.account === account && l.lettrage === code) l.lettrage = "";
+            });
+          });
+          saveState();
+          showToast(`Lettrage "${code}" annulé.`, "warning");
+        });
+
+        // Grand Livre Filter
+        document.getElementById("gl-account-select").addEventListener("change", renderGrandLivre);
+
+        // PCM Add & Filter
+        document.getElementById("btn-add-account").addEventListener("click", () => {
+          const code = document.getElementById("new-acc-code").value.trim();
+          const label = document.getElementById("new-acc-label").value.trim();
+
+          if (!/^[1-7]\d{3,7}$/.test(code)) {
+            showToast("Le numéro de compte doit commencer par 1 à 7 et contenir 4 à 8 chiffres (ex: 3421003).", "error");
+            return;
+          }
+          if (!label) {
+            showToast("Veuillez saisir l'intitulé du compte.", "error");
+            return;
+          }
+          if (appState.pcm.some(a => a.code === code)) {
+            showToast(`Le compte ${code} existe déjà dans le Plan Comptable.`, "warning");
+            return;
+          }
+
+          appState.pcm.push({ code, label });
+          appState.pcm.sort((a, b) => a.code.localeCompare(b.code));
+          document.getElementById("new-acc-code").value = "";
+          document.getElementById("new-acc-label").value = "";
+          saveState();
+          showToast(`Compte ${code} — ${label} ajouté au PCM.`, "success");
+        });
+
+        document.getElementById("pcm-search").addEventListener("input", renderPCM);
+        document.getElementById("pcm-class-filter").addEventListener("change", renderPCM);
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        loadState();
+        document.getElementById("inv-date").value = new Date().toISOString().slice(0, 10);
+        initEntryForm();
+        bindEvents();
+        refreshAllViews();
+        updateInvoicePreview();
+        switchTab("facturation");
+      });
+    })();
+  </script>
+</body>
+</html>
